@@ -1,0 +1,4 @@
+elliptic_bitcoin_dataset/
+venv/
+__pycache__/
+*.joblib
