@@ -1,1 +1,2 @@
 # Illicit_Transaction_Detection_on_Blockchain_Data_Using_Machine_Learning
+The dataset is not included because of its size. Download the Elliptic Data Set from Kaggle and place the CSV files in elliptic_bitcoin_dataset/.
