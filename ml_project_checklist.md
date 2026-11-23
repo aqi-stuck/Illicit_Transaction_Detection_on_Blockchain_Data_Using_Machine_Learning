@@ -14,7 +14,7 @@
 - [x] Download the Elliptic dataset (features, edges, classes) from Kaggle
 - [ ] Join features with labels and check shapes and missing values
 - [ ] Separate labeled (licit/illicit) nodes from unknown nodes
-- [ ] Read the original Weber et al. (2019) paper
+- [x] Read the original Weber et al. (2019) paper
 
 ## Week 2: Exploratory Data Analysis
 
