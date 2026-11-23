@@ -2,16 +2,16 @@
 
 ## Before Week 1: Proposal and Lab Presentation
 
-- [ ] Fill in the Course and Instructor placeholders on the cover page
-- [ ] Submit the proposal on Microsoft Teams
-- [ ] Prepare the short lab presentation (problem, dataset, algorithms, feasibility)
-- [ ] Practice explaining what a GCN is and what the Elliptic dataset contains
+- [x] Fill in the Course and Instructor placeholders on the cover page
+- [x] Submit the proposal on Microsoft Teams
+- [x] Prepare the short lab presentation (problem, dataset, algorithms, feasibility)
+- [x] Practice explaining what a GCN is and what the Elliptic dataset contains
 
 ## Week 1: Setup and Data
 
-- [ ] Create the GitHub repo with folders: data, notebooks, src, tests, app
-- [ ] Set up a Python environment (pandas, scikit-learn, XGBoost, LightGBM, imbalanced-learn, PyTorch, PyTorch Geometric, SHAP)
-- [ ] Download the Elliptic dataset (features, edges, classes) from Kaggle
+- [x] Create the GitHub repo with folders: data, notebooks, src, tests, app
+- [x] Set up a Python environment (pandas, scikit-learn, XGBoost, LightGBM, imbalanced-learn, PyTorch, PyTorch Geometric, SHAP)
+- [x] Download the Elliptic dataset (features, edges, classes) from Kaggle
 - [ ] Join features with labels and check shapes and missing values
 - [ ] Separate labeled (licit/illicit) nodes from unknown nodes
 - [ ] Read the original Weber et al. (2019) paper
@@ -80,7 +80,7 @@
 - [ ] Add a drift score (PSI or KS test) as a gauge
 - [ ] Add rolling precision and recall gauges (from replay, using true labels)
 - [ ] Add an error counter
-- [ ] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall
+- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall
 - [ ] Add a Grafana alert rule for high drift
 - [ ] Connect Sentry (Python SDK with the FastAPI integration)
 - [ ] Send a deliberately malformed request and confirm Sentry catches it
