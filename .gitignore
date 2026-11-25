@@ -1,4 +1,84 @@
+# ── Dataset (large CSVs, never commit raw data) ──────────────────────────────
 elliptic_bitcoin_dataset/
+
+# ── Python environments ───────────────────────────────────────────────────────
 venv/
+.venv/
+env/
+.env/
+
+# ── Python cache & compiled files ────────────────────────────────────────────
 __pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ── Jupyter checkpoints & temporary notebooks ────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb~
+
+# ── Saved models & artefacts ─────────────────────────────────────────────────
 *.joblib
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.h5
+*.onnx
+models/
+
+# ── MLflow & experiment tracking ─────────────────────────────────────────────
+mlruns/
+mlartifacts/
+
+# ── Outputs, plots, reports ───────────────────────────────────────────────────
+outputs/
+reports/
+figures/
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.pdf
+
+# ── IDE and editor folders ────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# ── PyCharm injected support libraries (not project code) ────────────────────
+261_*/
+
+# ── OS-generated files ────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Secrets and environment variables ────────────────────────────────────────
+.env
+*.env
+secrets.yaml
+secrets.json
+
+# ── Build / packaging artefacts ───────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.egg
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+*.tar
+docker-compose.override.yml
+
+# ── Testing and coverage ──────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/

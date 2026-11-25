@@ -12,75 +12,75 @@
 - [x] Create the GitHub repo with folders: data, notebooks, src, tests, app
 - [x] Set up a Python environment (pandas, scikit-learn, XGBoost, LightGBM, imbalanced-learn, PyTorch, PyTorch Geometric, SHAP)
 - [x] Download the Elliptic dataset (features, edges, classes) from Kaggle
-- [ ] Join features with labels and check shapes and missing values
+- [x] Join features with labels and check shapes and missing values → `notebooks/week1_setup/01_join_features_labels.ipynb`
 - [ ] Separate labeled (licit/illicit) nodes from unknown nodes
 - [x] Read the original Weber et al. (2019) paper
 
 ## Week 2: Exploratory Data Analysis
 
-- [ ] Plot class balance overall and per time step
-- [ ] Plot illicit rate over time
-- [ ] Plot feature distributions and top feature correlations
-- [ ] Make a UMAP or t-SNE plot colored by licit/illicit
-- [ ] Draw one small transaction neighborhood with NetworkX and PyVis
-- [ ] Define the temporal split: train steps 1-34, test steps 35-49
-- [ ] Hold out the last few training steps as validation
+- [ ] Plot class balance overall and per time step → `notebooks/week2_eda/02_class_balance_time.ipynb`
+- [ ] Plot illicit rate over time → `notebooks/week2_eda/02_class_balance_time.ipynb`
+- [ ] Plot feature distributions and top feature correlations → `notebooks/week2_eda/03_feature_distributions.ipynb`
+- [ ] Make a UMAP or t-SNE plot colored by licit/illicit → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
+- [ ] Draw one small transaction neighborhood with NetworkX and PyVis → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
+- [ ] Define the temporal split: train steps 1-34, test steps 35-49 → `src/features/temporal_split.py`
+- [ ] Hold out the last few training steps as validation → `src/features/temporal_split.py`
 - [ ] Write up EDA findings
 
 ## Week 3: Baseline and Tree Models
 
-- [ ] Fit scaling on training data only
-- [ ] Train Logistic Regression baseline
-- [ ] Train Random Forest
-- [ ] Set up MLflow and log every run (parameters and metrics)
-- [ ] Report illicit-class precision, recall, F1, PR-AUC, ROC-AUC
-- [ ] Plot confusion matrix and precision-recall curve for each model
+- [ ] Fit scaling on training data only → `notebooks/week3_baselines/05_logistic_rf.ipynb`
+- [ ] Train Logistic Regression baseline → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
+- [ ] Train Random Forest → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
+- [ ] Set up MLflow and log every run (parameters and metrics) → `src/utils/mlflow_utils.py`, `configs/mlflow.env`
+- [ ] Report illicit-class precision, recall, F1, PR-AUC, ROC-AUC → `src/evaluation/metrics.py`
+- [ ] Plot confusion matrix and precision-recall curve for each model → `src/evaluation/metrics.py`
 
 ## Week 4: Boosting Models and Feature Experiments
 
-- [ ] Train XGBoost
-- [ ] Train LightGBM
-- [ ] Run feature experiment: local features only vs. local + aggregated
+- [ ] Train XGBoost → `notebooks/week4_boosting/06_xgboost_lgbm.ipynb`, `src/models/boosting.py`
+- [ ] Train LightGBM → `notebooks/week4_boosting/06_xgboost_lgbm.ipynb`, `src/models/boosting.py`
+- [ ] Run feature experiment: local features only vs. local + aggregated → `src/features/build_features.py`
 - [ ] Build a comparison table of all models on validation
 - [ ] Note any signs of overfitting
 
 ## Week 5: Imbalance, MLP, and Tuning
 
-- [ ] Compare class weights vs. SMOTE (training data only) vs. no treatment
+- [ ] Compare class weights vs. SMOTE (training data only) vs. no treatment → `notebooks/week5_imbalance_mlp/07_imbalance_mlp_tuning.ipynb`
 - [ ] Tune the decision threshold on the validation set
-- [ ] Train the MLP in PyTorch
+- [ ] Train the MLP in PyTorch → `src/models/mlp.py`
 - [ ] Tune hyperparameters with time-aware validation (not random k-fold)
 - [ ] Make one table showing the effect of each imbalance technique
 - [ ] Evaluate the best models once on the test set (steps 35-49)
 
 ## Week 6: GCN and Explainability (Freeze the Model)
 
-- [ ] Build the graph in PyTorch Geometric (nodes, edges, features, train mask)
+- [ ] Build the graph in PyTorch Geometric (nodes, edges, features, train mask) → `notebooks/week6_gcn_explainability/08_gcn_shap.ipynb`, `src/models/gcn.py`
 - [ ] Train the GCN (use free Colab/Kaggle GPU if needed)
 - [ ] Compare GCN vs. best tree model honestly, and explain the result
-- [ ] Run SHAP on the best tree model
+- [ ] Run SHAP on the best tree model → `src/evaluation/explainability.py`
 - [ ] Plot per-time-step performance (look at the drop around step 43)
 - [ ] Optional: repeat the best model on the Ethereum Fraud Detection dataset
-- [ ] **Freeze the best model, scaler, and threshold. Save with joblib**
+- [ ] **Freeze the best model, scaler, and threshold. Save with joblib** → `models/`
 
 ## Week 7: Deployment
 
-- [ ] Write the FastAPI app with POST /predict, GET /health, GET /metrics
-- [ ] Validate inputs with Pydantic
-- [ ] Add pytest tests (valid input, missing fields, extreme values)
-- [ ] Write the Dockerfile
-- [ ] Write docker-compose.yml (API + Prometheus + Grafana)
+- [ ] Write the FastAPI app with POST /predict, GET /health, GET /metrics → `app/main.py`, `app/predictor.py`
+- [ ] Validate inputs with Pydantic → `app/schemas.py`
+- [ ] Add pytest tests (valid input, missing fields, extreme values) → `tests/test_api.py`
+- [ ] Write the Dockerfile → `app/Dockerfile`
+- [ ] Write docker-compose.yml (API + Prometheus + Grafana) → `app/docker-compose.yml`
 - [ ] Set up GitHub Actions: run tests, build image on every push
 - [ ] Deploy the API to Render (or similar) and test the public URL
-- [ ] Write the replay script that sends test steps 35-49 to the API in time order
+- [ ] Write the replay script that sends test steps 35-49 to the API in time order → `scripts/replay.py`
 
 ## Week 8: Monitoring, Report, and Presentation
 
-- [ ] Expose Prometheus metrics: total predictions by label, latency histogram, risk score distribution
-- [ ] Add a drift score (PSI or KS test) as a gauge
+- [ ] Expose Prometheus metrics: total predictions by label, latency histogram, risk score distribution → `notebooks/week8_monitoring/09_monitoring_replay.ipynb`
+- [ ] Add a drift score (PSI or KS test) as a gauge → `src/monitoring/drift.py`
 - [ ] Add rolling precision and recall gauges (from replay, using true labels)
 - [ ] Add an error counter
-- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall
+- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `configs/prometheus.yml`
 - [ ] Add a Grafana alert rule for high drift
 - [ ] Connect Sentry (Python SDK with the FastAPI integration)
 - [ ] Send a deliberately malformed request and confirm Sentry catches it
