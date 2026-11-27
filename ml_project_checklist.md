@@ -10,10 +10,10 @@
 ## Week 1: Setup and Data
 
 - [x] Create the GitHub repo with folders: data, notebooks, src, tests, app
-- [x] Set up a Python environment (pandas, scikit-learn, XGBoost, LightGBM, imbalanced-learn, PyTorch, PyTorch Geometric, SHAP)
+- [x] Set up a Python environment (pandas, scikit-learn, XGBoost, LightGBM, imbalanced-learn, PyTorch, PyTorch Geometric, SHAP) → `requirements.txt` (Python 3.11, CPU PyTorch)
 - [x] Download the Elliptic dataset (features, edges, classes) from Kaggle
 - [x] Join features with labels and check shapes and missing values → `notebooks/week1_setup/01_join_features_labels.ipynb`
-- [ ] Separate labeled (licit/illicit) nodes from unknown nodes
+- [x] Separate labeled (licit/illicit) nodes from unknown nodes → `src/data/load_data.py`, `notebooks/week1_setup/01_join_features_labels.ipynb`
 - [x] Read the original Weber et al. (2019) paper
 
 ## Week 2: Exploratory Data Analysis
