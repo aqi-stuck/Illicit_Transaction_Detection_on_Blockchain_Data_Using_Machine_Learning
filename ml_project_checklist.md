@@ -18,8 +18,8 @@
 
 ## Week 2: Exploratory Data Analysis
 
-- [ ] Plot class balance overall and per time step → `notebooks/week2_eda/02_class_balance_time.ipynb`
-- [ ] Plot illicit rate over time → `notebooks/week2_eda/02_class_balance_time.ipynb`
+- [x] Plot class balance overall and per time step → `notebooks/week2_eda/02_class_balance_time.ipynb`
+- [x] Plot illicit rate over time → `notebooks/week2_eda/02_class_balance_time.ipynb`
 - [ ] Plot feature distributions and top feature correlations → `notebooks/week2_eda/03_feature_distributions.ipynb`
 - [ ] Make a UMAP or t-SNE plot colored by licit/illicit → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
 - [ ] Draw one small transaction neighborhood with NetworkX and PyVis → `notebooks/week2_eda/04_umap_graph_viz.ipynb`

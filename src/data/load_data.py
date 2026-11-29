@@ -48,13 +48,16 @@ def join_features_labels(features_df: pd.DataFrame,
     Returns a DataFrame with columns:
         txId, time_step, feat_1 … feat_165, label (str), label_int (int)
     """
-    df = features_df.merge(classes_df, on="txId", how="left")
-    df.rename(columns={"class": "label"}, inplace=True)
+    df = features_df.merge(classes_df.rename(columns={"class": "label"}),
+                            on="txId", how="left")
 
     # fill NaN labels — rows whose txId is absent from classes_df
     df["label"] = df["label"].fillna("unknown")
-    df["label_int"] = df["label"].map(LABEL_MAP)
-    return df
+
+    # add label_int in one concat instead of a column insert, which keeps the
+    # 167-column frame from fragmenting and avoids a pandas PerformanceWarning
+    label_int = df["label"].map(LABEL_MAP).rename("label_int")
+    return pd.concat([df, label_int], axis=1)
 
 
 def split_labelled(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
