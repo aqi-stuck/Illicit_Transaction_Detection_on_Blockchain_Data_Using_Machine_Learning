@@ -21,8 +21,8 @@
 - [x] Plot class balance overall and per time step → `notebooks/week2_eda/02_class_balance_time.ipynb`
 - [x] Plot illicit rate over time → `notebooks/week2_eda/02_class_balance_time.ipynb`
 - [x] Plot feature distributions and top feature correlations → `notebooks/week2_eda/03_feature_distributions.ipynb`
-- [ ] Make a UMAP or t-SNE plot colored by licit/illicit → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
-- [ ] Draw one small transaction neighborhood with NetworkX and PyVis → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
+- [x] Make a UMAP or t-SNE plot colored by licit/illicit → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
+- [x] Draw one small transaction neighborhood with NetworkX and PyVis → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
 - [ ] Define the temporal split: train steps 1-34, test steps 35-49 → `src/features/temporal_split.py`
 - [ ] Hold out the last few training steps as validation → `src/features/temporal_split.py`
 - [ ] Write up EDA findings
