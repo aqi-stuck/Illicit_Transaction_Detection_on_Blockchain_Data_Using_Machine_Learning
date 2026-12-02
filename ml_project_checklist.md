@@ -23,8 +23,8 @@
 - [x] Plot feature distributions and top feature correlations → `notebooks/week2_eda/03_feature_distributions.ipynb`
 - [x] Make a UMAP or t-SNE plot colored by licit/illicit → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
 - [x] Draw one small transaction neighborhood with NetworkX and PyVis → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
-- [ ] Define the temporal split: train steps 1-34, test steps 35-49 → `src/features/temporal_split.py`
-- [ ] Hold out the last few training steps as validation → `src/features/temporal_split.py`
+- [x] Define the temporal split: train steps 1-31, validation steps 32-34, test steps 35-49 → `src/features/temporal_split.py`
+- [x] Hold out the last few training steps as validation → `src/features/temporal_split.py`
 - [ ] Write up EDA findings
 
 ## Week 3: Baseline and Tree Models
