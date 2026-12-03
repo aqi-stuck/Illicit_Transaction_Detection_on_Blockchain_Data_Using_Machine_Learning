@@ -25,11 +25,11 @@
 - [x] Draw one small transaction neighborhood with NetworkX and PyVis → `notebooks/week2_eda/04_umap_graph_viz.ipynb`
 - [x] Define the temporal split: train steps 1-31, validation steps 32-34, test steps 35-49 → `src/features/temporal_split.py`
 - [x] Hold out the last few training steps as validation → `src/features/temporal_split.py`
-- [ ] Write up EDA findings
+- [x] Write up EDA findings → `notebooks/week2_eda/EDA_FINDINGS.md`
 
 ## Week 3: Baseline and Tree Models
 
-- [ ] Fit scaling on training data only → `notebooks/week3_baselines/05_logistic_rf.ipynb`
+- [x] Fit scaling on training data only → `notebooks/week3_baselines/05_logistic_rf.ipynb`
 - [ ] Train Logistic Regression baseline → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
 - [ ] Train Random Forest → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
 - [ ] Set up MLflow and log every run (parameters and metrics) → `src/utils/mlflow_utils.py`, `configs/mlflow.env`
