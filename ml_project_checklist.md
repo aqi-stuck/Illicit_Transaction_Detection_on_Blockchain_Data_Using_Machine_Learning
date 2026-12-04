@@ -30,7 +30,7 @@
 ## Week 3: Baseline and Tree Models
 
 - [x] Fit scaling on training data only → `notebooks/week3_baselines/05_logistic_rf.ipynb`
-- [ ] Train Logistic Regression baseline → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
+- [x] Train Logistic Regression baseline → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
 - [ ] Train Random Forest → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
 - [ ] Set up MLflow and log every run (parameters and metrics) → `src/utils/mlflow_utils.py`, `configs/mlflow.env`
 - [ ] Report illicit-class precision, recall, F1, PR-AUC, ROC-AUC → `src/evaluation/metrics.py`
