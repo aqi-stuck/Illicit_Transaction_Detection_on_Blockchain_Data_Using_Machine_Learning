@@ -31,7 +31,7 @@
 
 - [x] Fit scaling on training data only → `notebooks/week3_baselines/05_logistic_rf.ipynb`
 - [x] Train Logistic Regression baseline → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
-- [ ] Train Random Forest → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
+- [x] Train Random Forest → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
 - [ ] Set up MLflow and log every run (parameters and metrics) → `src/utils/mlflow_utils.py`, `configs/mlflow.env`
 - [ ] Report illicit-class precision, recall, F1, PR-AUC, ROC-AUC → `src/evaluation/metrics.py`
 - [ ] Plot confusion matrix and precision-recall curve for each model → `src/evaluation/metrics.py`
