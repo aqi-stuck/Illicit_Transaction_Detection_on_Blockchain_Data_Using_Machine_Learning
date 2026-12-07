@@ -33,7 +33,7 @@
 - [x] Train Logistic Regression baseline → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
 - [x] Train Random Forest → `notebooks/week3_baselines/05_logistic_rf.ipynb`, `src/models/baselines.py`
 - [x] Set up MLflow and log every run (parameters and metrics) → `src/utils/mlflow_utils.py`, `configs/mlflow.env`
-- [ ] Report illicit-class precision, recall, F1, PR-AUC, ROC-AUC → `src/evaluation/metrics.py`
+- [x] Report illicit-class precision, recall, F1, PR-AUC, ROC-AUC → `src/evaluation/metrics.py`
 - [ ] Plot confusion matrix and precision-recall curve for each model → `src/evaluation/metrics.py`
 
 ## Week 4: Boosting Models and Feature Experiments
