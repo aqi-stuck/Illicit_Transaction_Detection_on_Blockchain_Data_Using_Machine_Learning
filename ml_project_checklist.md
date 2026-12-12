@@ -42,7 +42,7 @@
 - [x] Train LightGBM → `notebooks/week4_boosting/06_xgboost_lgbm.ipynb`, `src/models/boosting.py`
 - [x] Run feature experiment: local features only vs. local + aggregated → `src/features/build_features.py`
 - [x] Build a comparison table of all models on validation
-- [ ] Note any signs of overfitting
+- [x] Note any signs of overfitting
 
 ## Week 5: Imbalance, MLP, and Tuning
 
