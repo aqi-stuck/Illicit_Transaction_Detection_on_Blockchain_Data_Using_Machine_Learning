@@ -46,7 +46,7 @@
 
 ## Week 5: Imbalance, MLP, and Tuning
 
-- [ ] Compare class weights vs. SMOTE (training data only) vs. no treatment → `notebooks/week5_imbalance_mlp/07_imbalance_mlp_tuning.ipynb`
+- [x] Compare class weights vs. SMOTE (training data only) vs. no treatment → `notebooks/week5_imbalance_mlp/07_imbalance_mlp_tuning.ipynb`
 - [ ] Tune the decision threshold on the validation set
 - [ ] Train the MLP in PyTorch → `src/models/mlp.py`
 - [ ] Tune hyperparameters with time-aware validation (not random k-fold)
