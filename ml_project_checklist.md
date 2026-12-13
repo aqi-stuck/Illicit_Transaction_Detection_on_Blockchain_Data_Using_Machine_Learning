@@ -49,7 +49,7 @@
 - [x] Compare class weights vs. SMOTE (training data only) vs. no treatment → `notebooks/week5_imbalance_mlp/07_imbalance_mlp_tuning.ipynb`
 - [x] Tune the decision threshold on the validation set
 - [x] Train the MLP in PyTorch → `src/models/mlp.py`
-- [ ] Tune hyperparameters with time-aware validation (not random k-fold)
+- [x] Tune hyperparameters with time-aware validation (not random k-fold)
 - [ ] Make one table showing the effect of each imbalance technique
 - [ ] Evaluate the best models once on the test set (steps 35-49)
 
