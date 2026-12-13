@@ -51,7 +51,7 @@
 - [x] Train the MLP in PyTorch → `src/models/mlp.py`
 - [x] Tune hyperparameters with time-aware validation (not random k-fold)
 - [x] Make one table showing the effect of each imbalance technique
-- [ ] Evaluate the best models once on the test set (steps 35-49)
+- [x] Evaluate the best models once on the test set (steps 35-49)
 
 ## Week 6: GCN and Explainability (Freeze the Model)
 
