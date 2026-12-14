@@ -1,2 +1,29 @@
 # Illicit_Transaction_Detection_on_Blockchain_Data_Using_Machine_Learning
 The dataset is not included because of its size. Download the Elliptic Data Set from Kaggle and place the CSV files in elliptic_bitcoin_dataset/.
+
+## Test results: GCN vs XGBoost
+
+On labelled transactions from steps 35–49 (16,670 transactions, including
+1,083 illicit), the validation-selected XGBoost + SMOTE model was compared with
+the GCN. Each model used its validation-selected threshold.
+
+| Metric | XGBoost + SMOTE | GCN |
+|---|---:|---:|
+| Threshold | 0.55 | 0.90 |
+| Precision | 0.8517 | 0.4249 |
+| Recall | 0.7211 | 0.2770 |
+| F1 | 0.7810 | 0.3354 |
+| PR-AUC | 0.7999 | 0.3330 |
+| Illicit transactions detected | 781 | 300 |
+
+The GCN performed worse in this experiment, but the comparison does not isolate
+the cause: the models also differ in architecture, class weighting and feature
+handling. The tree already uses neighbourhood-derived features.
+
+The GCN used graph snapshots containing nodes through each test step, with the
+whole step available as a batch; this is not a transaction-level real-time
+simulation. The tree's test results were already known before GCN development,
+so the comparison was **not fully blind**.
+
+See [`09_gcn_tree_comparison.ipynb`](notebooks/week6_gcn_explainability/09_gcn_tree_comparison.ipynb)
+for the executed comparison and further limitations.
