@@ -58,7 +58,7 @@
 - [x] Build the graph in PyTorch Geometric (nodes, edges, features, train mask) → `notebooks/week6_gcn_explainability/08_gcn_shap.ipynb`, `src/models/gcn.py`
 - [x] Train the GCN (use free Colab/Kaggle GPU if needed)
 - [x] Compare GCN vs. best tree model honestly, and explain the result
-- [ ] Run SHAP on the best tree model → `src/evaluation/explainability.py`
+- [x] Run SHAP on the best tree model → `src/evaluation/explainability.py`
 - [ ] Plot per-time-step performance (look at the drop around step 43)
 - [ ] Optional: repeat the best model on the Ethereum Fraud Detection dataset
 - [ ] **Freeze the best model, scaler, and threshold. Save with joblib** → `models/`
