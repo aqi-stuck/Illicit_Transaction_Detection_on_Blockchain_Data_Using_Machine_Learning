@@ -56,7 +56,7 @@
 ## Week 6: GCN and Explainability (Freeze the Model)
 
 - [x] Build the graph in PyTorch Geometric (nodes, edges, features, train mask) → `notebooks/week6_gcn_explainability/08_gcn_shap.ipynb`, `src/models/gcn.py`
-- [ ] Train the GCN (use free Colab/Kaggle GPU if needed)
+- [x] Train the GCN (use free Colab/Kaggle GPU if needed)
 - [ ] Compare GCN vs. best tree model honestly, and explain the result
 - [ ] Run SHAP on the best tree model → `src/evaluation/explainability.py`
 - [ ] Plot per-time-step performance (look at the drop around step 43)

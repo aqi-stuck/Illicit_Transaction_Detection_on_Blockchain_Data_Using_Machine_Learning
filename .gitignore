@@ -27,7 +27,7 @@ __pycache__/
 *.pth
 *.h5
 *.onnx
-models/
+/models/
 
 # ── MLflow & experiment tracking ─────────────────────────────────────────────
 mlruns/
