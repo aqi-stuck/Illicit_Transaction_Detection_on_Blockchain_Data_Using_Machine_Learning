@@ -27,3 +27,20 @@ so the comparison was **not fully blind**.
 
 See [`09_gcn_tree_comparison.ipynb`](notebooks/week6_gcn_explainability/09_gcn_tree_comparison.ipynb)
 for the executed comparison and further limitations.
+
+## Test performance over time
+
+At its fixed validation-selected threshold of 0.55, the XGBoost + SMOTE model
+showed a sharp performance drop in the later test steps:
+
+| Test window | Illicit caught | Recall | F1 |
+|---|---:|---:|---:|
+| Steps 35–42 | 778 / 914 | 0.8512 | 0.8876 |
+| Steps 43–49 | 3 / 169 | 0.0178 | 0.0243 |
+
+At step 43, the model caught 0 of 24 labelled illicit transactions. Window
+scores pool transaction counts rather than averaging individual step scores.
+The plot shows a performance change but does not establish its cause.
+
+See [`11_temporal_performance.ipynb`](notebooks/week6_gcn_explainability/11_temporal_performance.ipynb)
+for the plot and details.
