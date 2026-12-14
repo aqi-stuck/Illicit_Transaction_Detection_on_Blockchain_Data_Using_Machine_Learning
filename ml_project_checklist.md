@@ -59,7 +59,7 @@
 - [x] Train the GCN (use free Colab/Kaggle GPU if needed)
 - [x] Compare GCN vs. best tree model honestly, and explain the result
 - [x] Run SHAP on the best tree model → `src/evaluation/explainability.py`
-- [ ] Plot per-time-step performance (look at the drop around step 43)
+- [x] Plot per-time-step performance (look at the drop around step 43)
 - [ ] Optional: repeat the best model on the Ethereum Fraud Detection dataset
 - [ ] **Freeze the best model, scaler, and threshold. Save with joblib** → `models/`
 
