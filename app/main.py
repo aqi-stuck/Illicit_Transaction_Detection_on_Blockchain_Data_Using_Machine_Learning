@@ -1,10 +1,89 @@
-"""
-app/main.py
-------------
-Week 7: FastAPI application.
-Endpoints:
-  POST /predict   — classify a transaction
-  GET  /health    — liveness check
-  GET  /metrics   — Prometheus metrics
-"""
-# TODO: implement in Week 7
+"""FastAPI application for frozen Elliptic transaction inference."""
+
+import os
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+
+from app.predictor import FrozenPredictor
+from app.schemas import HealthResponse, PredictionRequest, PredictionResponse
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MODEL_PATH = Path(
+    os.getenv("FROZEN_MODEL_PATH", str(REPO_ROOT / "models" / "xgboost_smote_frozen.joblib"))
+)
+predictor = FrozenPredictor(MODEL_PATH)
+
+PREDICTIONS = Counter(
+    "illicit_predictions_total",
+    "Completed transaction predictions",
+    labelnames=("predicted_label",),
+)
+PREDICTION_LATENCY = Histogram(
+    "illicit_prediction_latency_seconds",
+    "Prediction request latency in seconds",
+)
+RISK_SCORE = Histogram(
+    "illicit_risk_score",
+    "Distribution of predicted illicit probabilities",
+    buckets=(0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1.0),
+)
+PREDICTION_ERRORS = Counter(
+    "illicit_prediction_errors_total",
+    "Prediction errors after request validation",
+)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Fail fast if the required frozen bundle is unavailable or invalid."""
+    predictor.load()
+    yield
+
+
+app = FastAPI(
+    title="Elliptic Illicit Transaction Detector",
+    version="1.0.0",
+    description="Inference with the frozen validation-selected XGBoost + SMOTE model.",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health", response_model=HealthResponse)
+def health() -> HealthResponse:
+    """Liveness/readiness check; do not expose filesystem paths or model details."""
+    try:
+        predictor.load()
+    except Exception:
+        return HealthResponse(status="not_ready", model_loaded=False)
+    return HealthResponse(status="ok", model_loaded=True)
+
+
+@app.post("/predict", response_model=PredictionResponse)
+def predict(payload: PredictionRequest) -> PredictionResponse:
+    """Return frozen-threshold decision and illicit probability."""
+    started = time.perf_counter()
+    try:
+        result = predictor.predict(payload.features)
+    except ValueError as exc:
+        PREDICTION_ERRORS.inc()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        PREDICTION_ERRORS.inc()
+        raise HTTPException(status_code=503, detail="Prediction model unavailable") from exc
+    finally:
+        PREDICTION_LATENCY.observe(time.perf_counter() - started)
+
+    PREDICTIONS.labels(predicted_label=str(result["predicted_label"])).inc()
+    RISK_SCORE.observe(result["illicit_probability"])
+    return PredictionResponse(**result)
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics() -> Response:
+    """Expose Prometheus counters and histograms."""
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)

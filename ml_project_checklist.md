@@ -64,9 +64,9 @@
 
 ## Week 7: Deployment
 
-- [ ] Write the FastAPI app with POST /predict, GET /health, GET /metrics → `app/main.py`, `app/predictor.py`
-- [ ] Validate inputs with Pydantic → `app/schemas.py`
-- [ ] Add pytest tests (valid input, missing fields, extreme values) → `tests/test_api.py`
+- [x] Write the FastAPI app with POST /predict, GET /health, GET /metrics → `app/main.py`, `app/predictor.py`
+- [x] Validate inputs with Pydantic → `app/schemas.py`
+- [x] Add pytest tests (valid input, missing fields, extreme values) → `tests/test_api.py`
 - [ ] Write the Dockerfile → `app/Dockerfile`
 - [ ] Write docker-compose.yml (API + Prometheus + Grafana) → `app/docker-compose.yml`
 - [ ] Set up GitHub Actions: run tests, build image on every push
