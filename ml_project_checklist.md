@@ -60,7 +60,7 @@
 - [x] Compare GCN vs. best tree model honestly, and explain the result
 - [x] Run SHAP on the best tree model → `src/evaluation/explainability.py`
 - [x] Plot per-time-step performance (look at the drop around step 43)
-- [ ] **Freeze the best model, scaler, and threshold. Save with joblib** → `models/`
+- [x] **Freeze the best model, scaler, and threshold. Save with joblib** → `models/`
 
 ## Week 7: Deployment
 
@@ -94,4 +94,4 @@
 
 - [ ] Drop the GCN before cutting any evaluation work
 - [ ] Use local Docker Compose for the demo instead of a full cloud deployment
-- [ ] Skip the Ethereum dataset
+- [x] Skip the Ethereum dataset
