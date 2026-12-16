@@ -70,3 +70,9 @@ The services are bound to localhost: API `http://localhost:8000`, Prometheus
 `admin` / `admin`). Set `GRAFANA_ADMIN_PASSWORD` before starting if the
 instance will be shared. Grafana's Prometheus datasource is provisioned
 automatically.
+
+GitHub Actions runs the test suite and builds (but does not publish) the API
+image on pushes and pull requests. Since the real frozen model is generated
+locally and is not checked into Git, CI creates a disposable synthetic bundle
+only for the Docker build and health-check step. That placeholder is not used
+for project evaluation or deployment.
