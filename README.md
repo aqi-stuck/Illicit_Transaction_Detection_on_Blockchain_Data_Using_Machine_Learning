@@ -58,3 +58,15 @@ docker run --rm -p 8000:8000 elliptic-api
 The frozen model bundle must exist at
 `models/xgboost_smote_frozen.joblib` before building. Docker was unavailable in
 the development environment, so the image build itself has not yet been run.
+
+To start the local API, Prometheus, and Grafana together:
+
+```bash
+docker compose -f app/docker-compose.yml up --build
+```
+
+The services are bound to localhost: API `http://localhost:8000`, Prometheus
+`http://localhost:9090`, Grafana `http://localhost:3000` (local demo login:
+`admin` / `admin`). Set `GRAFANA_ADMIN_PASSWORD` before starting if the
+instance will be shared. Grafana's Prometheus datasource is provisioned
+automatically.

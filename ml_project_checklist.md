@@ -68,7 +68,7 @@
 - [x] Validate inputs with Pydantic → `app/schemas.py`
 - [x] Add pytest tests (valid input, missing fields, extreme values) → `tests/test_api.py`
 - [x] Write the Dockerfile → `app/Dockerfile`
-- [ ] Write docker-compose.yml (API + Prometheus + Grafana) → `app/docker-compose.yml`
+- [x] Write docker-compose.yml (API + Prometheus + Grafana) → `app/docker-compose.yml`
 - [ ] Set up GitHub Actions: run tests, build image on every push
 - [ ] Deploy the API to Render (or similar) and test the public URL
 - [ ] Write the replay script that sends test steps 35-49 to the API in time order → `scripts/replay.py`
