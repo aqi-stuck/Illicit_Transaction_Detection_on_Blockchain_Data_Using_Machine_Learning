@@ -71,6 +71,17 @@ The services are bound to localhost: API `http://localhost:8000`, Prometheus
 instance will be shared. Grafana's Prometheus datasource is provisioned
 automatically.
 
+With the API running and the Elliptic CSVs in `elliptic_bitcoin_dataset/`, replay
+the labelled test transactions in chronological order:
+
+```bash
+python scripts/replay.py
+```
+
+This sends feature values only; true labels stay local in
+`outputs/replay_predictions.csv` for later metric calculations. Use `--limit 5`
+for a small smoke test or `--delay-seconds 0.05` to slow the simulated stream.
+
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated
 locally and is not checked into Git, CI creates a disposable synthetic bundle

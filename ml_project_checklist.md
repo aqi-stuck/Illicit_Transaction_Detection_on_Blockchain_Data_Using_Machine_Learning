@@ -70,7 +70,7 @@
 - [x] Write the Dockerfile → `app/Dockerfile`
 - [x] Write docker-compose.yml (API + Prometheus + Grafana) → `app/docker-compose.yml`
 - [x] Set up GitHub Actions: run tests, build image on every push
-- [ ] Write the replay script that sends test steps 35-49 to the API in time order → `scripts/replay.py`
+- [x] Write the replay script that sends test steps 35-49 to the API in time order → `scripts/replay.py`
 
 ## Week 8: Monitoring, Report, and Presentation
 
