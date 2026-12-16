@@ -44,3 +44,17 @@ The plot shows a performance change but does not establish its cause.
 
 See [`11_temporal_performance.ipynb`](notebooks/week6_gcn_explainability/11_temporal_performance.ipynb)
 for the plot and details.
+
+## Build the inference container
+
+The API image uses a smaller, runtime-only dependency list than the notebook
+environment. From the repository root:
+
+```bash
+docker build -f app/Dockerfile -t elliptic-api .
+docker run --rm -p 8000:8000 elliptic-api
+```
+
+The frozen model bundle must exist at
+`models/xgboost_smote_frozen.joblib` before building. Docker was unavailable in
+the development environment, so the image build itself has not yet been run.
