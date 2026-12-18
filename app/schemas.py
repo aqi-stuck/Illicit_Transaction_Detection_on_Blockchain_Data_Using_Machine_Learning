@@ -42,3 +42,20 @@ class HealthResponse(BaseModel):
 
     status: str
     model_loaded: bool
+
+
+class FeedbackRequest(BaseModel):
+    """Delayed ground-truth outcome reported after a prediction."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    true_label: int = Field(..., ge=0, le=1)
+    predicted_label: int = Field(..., ge=0, le=1)
+
+
+class FeedbackResponse(BaseModel):
+    """Rolling illicit-class performance after recording one outcome."""
+
+    precision: float = Field(..., ge=0.0, le=1.0)
+    recall: float = Field(..., ge=0.0, le=1.0)
+    window_size: int = Field(..., ge=0)

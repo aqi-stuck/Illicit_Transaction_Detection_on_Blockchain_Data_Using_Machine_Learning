@@ -10,8 +10,15 @@ from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from app.predictor import FrozenPredictor
-from app.schemas import HealthResponse, PredictionRequest, PredictionResponse
+from app.schemas import (
+    FeedbackRequest,
+    FeedbackResponse,
+    HealthResponse,
+    PredictionRequest,
+    PredictionResponse,
+)
 from src.monitoring.drift import FeatureDriftMonitor, load_drift_reference
+from src.monitoring.performance import RollingPerformanceMonitor
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path(
@@ -20,7 +27,11 @@ MODEL_PATH = Path(
 DRIFT_REFERENCE_PATH = Path(
     os.getenv("DRIFT_REFERENCE_PATH", str(REPO_ROOT / "configs" / "drift_reference.json"))
 )
+FEEDBACK_WINDOW_SIZE = int(os.getenv("FEEDBACK_WINDOW_SIZE", "500"))
+if FEEDBACK_WINDOW_SIZE < 1:
+    raise ValueError("FEEDBACK_WINDOW_SIZE must be at least 1")
 predictor = FrozenPredictor(MODEL_PATH)
+performance_monitor = RollingPerformanceMonitor(window_size=FEEDBACK_WINDOW_SIZE)
 
 # Drift monitoring is optional: predictions must keep working if the summary
 # is missing, for example in a stripped-down test environment.
@@ -104,7 +115,25 @@ def predict(payload: PredictionRequest) -> PredictionResponse:
     return PredictionResponse(**result)
 
 
+@app.post("/feedback", response_model=FeedbackResponse)
+def feedback(payload: FeedbackRequest) -> FeedbackResponse:
+    """Record a delayed true label and return rolling precision/recall.
+
+    Labels are reported after prediction and are only used for monitoring;
+    they never change the frozen model or past decisions.
+    """
+    snapshot = performance_monitor.observe(
+        true_label=payload.true_label,
+        predicted_label=payload.predicted_label,
+    )
+    return FeedbackResponse(
+        precision=snapshot["precision"],
+        recall=snapshot["recall"],
+        window_size=int(snapshot["window_size"]),
+    )
+
+
 @app.get("/metrics", include_in_schema=False)
 def metrics() -> Response:
-    """Expose Prometheus counters and histograms."""
+    """Expose Prometheus counters, histograms and gauges."""
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)

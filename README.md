@@ -78,9 +78,12 @@ the labelled test transactions in chronological order:
 python scripts/replay.py
 ```
 
-This sends feature values only; true labels stay local in
-`outputs/replay_predictions.csv` for later metric calculations. Use `--limit 5`
-for a small smoke test or `--delay-seconds 0.05` to slow the simulated stream.
+The prediction request sends feature values only. After each response, the
+replay reports the delayed true outcome to the separate `POST /feedback`
+endpoint so the API can update its rolling precision and recall gauges. Results
+(including local true labels) are still saved to `outputs/replay_predictions.csv`.
+Use `--limit 5` for a small smoke test, `--delay-seconds 0.05` to slow the
+simulated stream, or `--no-feedback` to keep labels out of the API entirely.
 
 The API also computes a Population Stability Index (PSI) drift score from the
 rolling window of recent requests and exposes the worst feature as the
@@ -94,6 +97,14 @@ python scripts/build_drift_reference.py
 The API loads `configs/drift_reference.json` at startup; if the file is missing,
 drift tracking is disabled while predictions keep working. See
 `notebooks/week8_monitoring/10_drift_monitoring.ipynb` for verification.
+
+Delayed outcome feedback updates three Prometheus gauges over a rolling window
+of 500 labelled outcomes (configurable with `FEEDBACK_WINDOW_SIZE`):
+`illicit_rolling_precision`, `illicit_rolling_recall`, and
+`illicit_rolling_window_size`. Labels arrive after prediction and never change
+the frozen model. See
+`notebooks/week8_monitoring/11_precision_recall_monitoring.ipynb` for a
+simulated replay check against scikit-learn.
 
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated

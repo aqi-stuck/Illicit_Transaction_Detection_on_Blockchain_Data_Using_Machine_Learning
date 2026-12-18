@@ -1,8 +1,10 @@
 """Replay labelled Elliptic test rows to the local prediction API in time order.
 
 This is a simulated batch replay of historical test data, not a live blockchain
-feed. Ground-truth labels are retained locally for later monitoring and are
-never sent to the API.
+feed. Each row is sent to ``/predict`` as features only. After the prediction
+comes back, the replay may report the delayed true outcome to ``/feedback`` so
+the rolling precision and recall gauges can update; labels never enter the
+prediction request.
 """
 
 from __future__ import annotations
@@ -68,16 +70,19 @@ def load_test_rows(data_dir: str | Path = DEFAULT_DATA_DIR) -> pd.DataFrame:
     return prepare_test_rows(features_df, classes_df)
 
 
-def send_prediction(
-    api_url: str,
-    feature_values: dict[str, float],
-    *,
-    timeout: float = 10.0,
-) -> dict:
-    """POST only feature values and parse the API's JSON prediction response."""
-    body = json.dumps({"features": feature_values}).encode("utf-8")
+def feedback_url_for(api_url: str) -> str:
+    """Derive the ``/feedback`` URL paired with a prediction endpoint."""
+    base, separator, last_part = api_url.rpartition("/")
+    if not separator or last_part != "predict":
+        raise ValueError("api_url must end with /predict to derive /feedback")
+    return f"{base}/feedback"
+
+
+def _post_json(url: str, payload: dict, *, timeout: float) -> dict:
+    """POST a JSON payload and return the decoded JSON response."""
+    body = json.dumps(payload).encode("utf-8")
     request = Request(
-        api_url,
+        url,
         data=body,
         headers={"Content-Type": "application/json"},
         method="POST",
@@ -86,16 +91,49 @@ def send_prediction(
         return json.loads(response.read().decode("utf-8"))
 
 
+def send_prediction(
+    api_url: str,
+    feature_values: dict[str, float],
+    *,
+    timeout: float = 10.0,
+) -> dict:
+    """POST only feature values and parse the API's JSON prediction response."""
+    return _post_json(api_url, {"features": feature_values}, timeout=timeout)
+
+
+def send_feedback(
+    feedback_url: str,
+    true_label: int,
+    predicted_label: int,
+    *,
+    timeout: float = 10.0,
+) -> dict:
+    """Report a delayed outcome after prediction so gauges can be updated."""
+    return _post_json(
+        feedback_url,
+        {
+            "true_label": int(true_label),
+            "predicted_label": int(predicted_label),
+        },
+        timeout=timeout,
+    )
+
+
 def replay_rows(
     rows: pd.DataFrame,
     *,
     api_url: str = DEFAULT_API_URL,
+    feedback_url: str | None = None,
     delay_seconds: float = 0.0,
     timeout: float = 10.0,
     limit: int | None = None,
     progress: Callable[[int, int, int], None] | None = None,
 ) -> pd.DataFrame:
-    """Send rows in chronological order and keep responses with local labels."""
+    """Send rows in chronological order and keep responses with local labels.
+
+    When ``feedback_url`` is given, the true label is reported to that endpoint
+    after each prediction. The prediction request itself contains features only.
+    """
     if delay_seconds < 0:
         raise ValueError("delay_seconds must be non-negative")
     if timeout <= 0:
@@ -142,6 +180,14 @@ def replay_rows(
             }
         )
 
+        if feedback_url is not None:
+            send_feedback(
+                feedback_url,
+                true_label=int(row["label_int"]),
+                predicted_label=int(prediction["predicted_label"]),
+                timeout=timeout,
+            )
+
         if progress is not None:
             progress(position, total, int(row["time_step"]))
         if delay_seconds and position < total:
@@ -176,6 +222,11 @@ def main() -> None:
         default=None,
         help="Optional small smoke-test limit; omit to replay every labelled test row.",
     )
+    parser.add_argument(
+        "--no-feedback",
+        action="store_true",
+        help="Skip posting delayed true labels to /feedback; only record local CSV.",
+    )
     args = parser.parse_args()
 
     rows = load_test_rows(args.data_dir)
@@ -183,9 +234,11 @@ def main() -> None:
         f"Loaded {len(rows):,} labelled test rows from steps "
         f"{rows['time_step'].min()}-{rows['time_step'].max()}."
     )
+    feedback_url = None if args.no_feedback else feedback_url_for(args.api_url)
     results = replay_rows(
         rows,
         api_url=args.api_url,
+        feedback_url=feedback_url,
         delay_seconds=args.delay_seconds,
         timeout=args.timeout,
         limit=args.limit,
@@ -195,7 +248,11 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     results.to_csv(args.output, index=False)
     print(f"Saved {len(results):,} API responses to {args.output}")
-    print("Replay is simulated historical streaming; labels were not sent to the API.")
+    print("Replay is simulated historical streaming; labels were not sent to /predict requests.")
+    if feedback_url is not None:
+        print("Delayed outcomes were reported to /feedback for rolling precision and recall.")
+    else:
+        print("Outcome feedback was disabled; labels stayed only in the local CSV.")
 
 
 if __name__ == "__main__":

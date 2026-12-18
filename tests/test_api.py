@@ -10,6 +10,7 @@ from app import main
 from app.predictor import FrozenPredictor
 from src.models.boosting import train_xgboost
 from src.models.freeze import make_frozen_bundle, save_frozen_bundle
+from src.monitoring.performance import RollingPerformanceMonitor
 
 
 @pytest.fixture
@@ -31,6 +32,7 @@ def client(tmp_path, monkeypatch):
     )
     path = save_frozen_bundle(bundle, tmp_path / "test_model.joblib")
     monkeypatch.setattr(main, "predictor", FrozenPredictor(path))
+    monkeypatch.setattr(main, "performance_monitor", RollingPerformanceMonitor(window_size=3))
     with TestClient(main.app) as test_client:
         yield test_client
 
@@ -110,3 +112,51 @@ def test_metrics_expose_prediction_and_latency(client):
     assert "illicit_prediction_errors_total" in response.text
     assert "illicit_drift_psi" in response.text
     assert "illicit_drift_window_size" in response.text
+    assert "illicit_rolling_precision" in response.text
+    assert "illicit_rolling_recall" in response.text
+    assert "illicit_rolling_window_size" in response.text
+
+
+def test_feedback_updates_rolling_precision_and_recall(client):
+    first = client.post("/feedback", json={"true_label": 1, "predicted_label": 1})
+    assert first.status_code == 200
+    assert first.json() == {
+        "precision": 1.0,
+        "recall": 1.0,
+        "window_size": 1,
+    }
+
+    client.post("/feedback", json={"true_label": 0, "predicted_label": 1})
+    third = client.post("/feedback", json={"true_label": 1, "predicted_label": 0})
+    assert third.status_code == 200
+    assert third.json() == {
+        "precision": pytest.approx(0.5),
+        "recall": pytest.approx(0.5),
+        "window_size": 3,
+    }
+
+    # The first outcome leaves the 3-row window after this fourth report.
+    fourth = client.post("/feedback", json={"true_label": 0, "predicted_label": 0})
+    assert fourth.json()["precision"] == 0.0
+    assert fourth.json()["recall"] == 0.0
+    assert fourth.json()["window_size"] == 3
+
+    metrics_text = client.get("/metrics").text
+    assert "illicit_rolling_precision 0.0" in metrics_text
+    assert "illicit_rolling_recall 0.0" in metrics_text
+    assert "illicit_rolling_window_size 3.0" in metrics_text
+
+
+def test_feedback_rejects_invalid_labels_and_extra_fields(client):
+    assert client.post(
+        "/feedback",
+        json={"true_label": 2, "predicted_label": 0},
+    ).status_code == 422
+    assert client.post(
+        "/feedback",
+        json={"true_label": 1},
+    ).status_code == 422
+    assert client.post(
+        "/feedback",
+        json={"true_label": 1, "predicted_label": 0, "notes": "extra"},
+    ).status_code == 422
