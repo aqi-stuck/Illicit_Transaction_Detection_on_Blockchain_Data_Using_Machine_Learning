@@ -82,6 +82,19 @@ This sends feature values only; true labels stay local in
 `outputs/replay_predictions.csv` for later metric calculations. Use `--limit 5`
 for a small smoke test or `--delay-seconds 0.05` to slow the simulated stream.
 
+The API also computes a Population Stability Index (PSI) drift score from the
+rolling window of recent requests and exposes the worst feature as the
+`illicit_drift_psi` gauge. The reference summary is built from training steps
+1–31:
+
+```bash
+python scripts/build_drift_reference.py
+```
+
+The API loads `configs/drift_reference.json` at startup; if the file is missing,
+drift tracking is disabled while predictions keep working. See
+`notebooks/week8_monitoring/10_drift_monitoring.ipynb` for verification.
+
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated
 locally and is not checked into Git, CI creates a disposable synthetic bundle

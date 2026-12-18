@@ -11,12 +11,25 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 
 from app.predictor import FrozenPredictor
 from app.schemas import HealthResponse, PredictionRequest, PredictionResponse
+from src.monitoring.drift import FeatureDriftMonitor, load_drift_reference
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path(
     os.getenv("FROZEN_MODEL_PATH", str(REPO_ROOT / "models" / "xgboost_smote_frozen.joblib"))
 )
+DRIFT_REFERENCE_PATH = Path(
+    os.getenv("DRIFT_REFERENCE_PATH", str(REPO_ROOT / "configs" / "drift_reference.json"))
+)
 predictor = FrozenPredictor(MODEL_PATH)
+
+# Drift monitoring is optional: predictions must keep working if the summary
+# is missing, for example in a stripped-down test environment.
+try:
+    drift_monitor: FeatureDriftMonitor | None = FeatureDriftMonitor(
+        load_drift_reference(DRIFT_REFERENCE_PATH)
+    )
+except (FileNotFoundError, KeyError, ValueError):
+    drift_monitor = None
 
 PREDICTIONS = Counter(
     "illicit_predictions_total",
@@ -80,6 +93,14 @@ def predict(payload: PredictionRequest) -> PredictionResponse:
 
     PREDICTIONS.labels(predicted_label=str(result["predicted_label"])).inc()
     RISK_SCORE.observe(result["illicit_probability"])
+
+    # Monitoring is best-effort and must never break an otherwise valid prediction.
+    if drift_monitor is not None:
+        try:
+            drift_monitor.observe(payload.features)
+        except (KeyError, ValueError):
+            pass
+
     return PredictionResponse(**result)
 
 

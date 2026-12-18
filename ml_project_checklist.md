@@ -75,7 +75,7 @@
 ## Week 8: Monitoring, Report, and Presentation
 
 - [x] Expose Prometheus metrics: total predictions by label, latency histogram, risk score distribution → `notebooks/week8_monitoring/09_monitoring_replay.ipynb`
-- [ ] Add a drift score (PSI or KS test) as a gauge → `src/monitoring/drift.py`
+- [x] Add a drift score (PSI or KS test) as a gauge → `src/monitoring/drift.py`
 - [ ] Add rolling precision and recall gauges (from replay, using true labels)
 - [ ] Add an error counter
 - [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `configs/prometheus.yml`

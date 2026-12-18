@@ -5,7 +5,8 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    FROZEN_MODEL_PATH=/app/models/xgboost_smote_frozen.joblib
+    FROZEN_MODEL_PATH=/app/models/xgboost_smote_frozen.joblib \
+    DRIFT_REFERENCE_PATH=/app/configs/drift_reference.json
 
 WORKDIR /app
 
@@ -20,6 +21,7 @@ RUN python -m pip install --upgrade pip \
 
 COPY app/ ./app/
 COPY src/ ./src/
+COPY configs/drift_reference.json ./configs/drift_reference.json
 COPY models/xgboost_smote_frozen.joblib ./models/xgboost_smote_frozen.joblib
 
 RUN useradd --create-home --uid 10001 appuser \

@@ -108,3 +108,5 @@ def test_metrics_expose_prediction_and_latency(client):
     assert "illicit_prediction_latency_seconds" in response.text
     assert "illicit_risk_score" in response.text
     assert "illicit_prediction_errors_total" in response.text
+    assert "illicit_drift_psi" in response.text
+    assert "illicit_drift_window_size" in response.text
