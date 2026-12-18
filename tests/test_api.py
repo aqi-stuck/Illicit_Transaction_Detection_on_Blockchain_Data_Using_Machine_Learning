@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
+from prometheus_client.parser import text_string_to_metric_families
 from sklearn.datasets import make_classification
 
 from app import main
@@ -39,6 +40,15 @@ def client(tmp_path, monkeypatch):
 
 def valid_payload():
     return {"features": {"feat_1": 0.1, "feat_2": -0.2, "feat_3": 0.3}}
+
+
+def metric_value(metrics_text: str, metric_name: str) -> float:
+    """Return one Prometheus sample value by name."""
+    for family in text_string_to_metric_families(metrics_text):
+        for sample in family.samples:
+            if sample.name == metric_name:
+                return float(sample.value)
+    raise KeyError(metric_name)
 
 
 def test_health_reports_model_ready(client):
@@ -160,3 +170,69 @@ def test_feedback_rejects_invalid_labels_and_extra_fields(client):
         "/feedback",
         json={"true_label": 1, "predicted_label": 0, "notes": "extra"},
     ).status_code == 422
+
+
+def test_prediction_error_counter_counts_predictor_value_error(client, monkeypatch):
+    before = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+
+    def reject_features(features):
+        raise ValueError("missing features: ['feat_x']")
+
+    monkeypatch.setattr(main.predictor, "predict", reject_features)
+    response = client.post("/predict", json=valid_payload())
+    assert response.status_code == 422
+    assert "missing features" in response.json()["detail"]
+
+    after = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+    assert after == before + 1
+
+
+def test_prediction_error_counter_counts_unexpected_model_failure(
+    client, monkeypatch
+):
+    before = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+
+    def fail_prediction(features):
+        raise RuntimeError("model backend crashed")
+
+    monkeypatch.setattr(main.predictor, "predict", fail_prediction)
+    response = client.post("/predict", json=valid_payload())
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Prediction model unavailable"
+
+    after = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+    assert after == before + 1
+
+
+def test_successful_prediction_does_not_increment_error_counter(client):
+    before = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+    response = client.post("/predict", json=valid_payload())
+    assert response.status_code == 200
+    after = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+    assert after == before
+
+
+def test_schema_validation_error_is_not_counted_as_prediction_error(client):
+    # Pydantic rejects malformed input before predict() runs, so this is a
+    # client error rather than a prediction-pipeline error.
+    before = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+    response = client.post("/predict", json={"features": {}})
+    assert response.status_code == 422
+    after = metric_value(
+        client.get("/metrics").text, "illicit_prediction_errors_total"
+    )
+    assert after == before

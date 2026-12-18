@@ -106,6 +106,11 @@ the frozen model. See
 `notebooks/week8_monitoring/11_precision_recall_monitoring.ipynb` for a
 simulated replay check against scikit-learn.
 
+`illicit_prediction_errors_total` counts prediction-pipeline failures
+(`422` feature errors and `503` model failures) and is verified in
+`notebooks/week8_monitoring/12_error_counter.ipynb`. Schema-validation
+rejections happen before the prediction endpoint and are not included.
+
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated
 locally and is not checked into Git, CI creates a disposable synthetic bundle

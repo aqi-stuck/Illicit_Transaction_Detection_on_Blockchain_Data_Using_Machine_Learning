@@ -77,7 +77,7 @@
 - [x] Expose Prometheus metrics: total predictions by label, latency histogram, risk score distribution → `notebooks/week8_monitoring/09_monitoring_replay.ipynb`
 - [x] Add a drift score (PSI or KS test) as a gauge → `src/monitoring/drift.py`
 - [x] Add rolling precision and recall gauges (from replay, using true labels) → `src/monitoring/performance.py`, `POST /feedback`
-- [ ] Add an error counter
+- [x] Add an error counter → `illicit_prediction_errors_total`, verified in `notebooks/week8_monitoring/12_error_counter.ipynb`
 - [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `configs/prometheus.yml`
 - [ ] Add a Grafana alert rule for high drift
 - [ ] Connect Sentry (Python SDK with the FastAPI integration)
