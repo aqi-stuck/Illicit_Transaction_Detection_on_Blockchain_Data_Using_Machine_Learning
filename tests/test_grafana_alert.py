@@ -1,0 +1,60 @@
+"""Check the provisioned high-drift alert and its Compose wiring."""
+
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_yaml(path):
+    with (ROOT / path).open(encoding="utf-8") as stream:
+        return yaml.safe_load(stream)
+
+
+def test_grafana_datasource_and_alert_are_mounted():
+    compose = load_yaml("app/docker-compose.yml")
+    volumes = compose["services"]["grafana"]["volumes"]
+    assert (
+        "./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro"
+        in volumes
+    )
+    assert (
+        "./grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro"
+        in volumes
+    )
+
+
+def test_high_drift_alert_uses_the_provisioned_prometheus_datasource():
+    datasource = load_yaml("app/grafana/provisioning/datasources/prometheus.yml")
+    alert = load_yaml("app/grafana/provisioning/alerting/high-drift.yml")
+    prometheus = datasource["datasources"][0]
+    group = alert["groups"][0]
+    rule = group["rules"][0]
+    queries = {query["refId"]: query for query in rule["data"]}
+
+    assert alert["apiVersion"] == 1
+    assert prometheus["uid"] == "elliptic-prometheus"
+    assert prometheus["url"] == "http://prometheus:9090"
+    assert group["interval"] == "20s"  # Grafana's scheduler requires 10s multiples.
+    assert rule["uid"] == "elliptic-high-drift"
+    assert rule["condition"] == "C"
+    assert queries["A"]["datasourceUid"] == prometheus["uid"]
+    assert queries["A"]["model"]["instant"] is True
+    assert queries["A"]["model"]["expr"] == (
+        "illicit_drift_psi and on(job, instance) "
+        "(illicit_drift_window_size >= 500)"
+    )
+    assert queries["B"]["model"]["expression"] == "A"
+    assert queries["B"]["model"]["reducer"] == "last"
+    assert queries["C"]["model"]["expression"] == "$B > 0.25"
+    assert rule["for"] == "1m"
+    assert rule["noDataState"] == "NoData"
+    assert rule["execErrState"] == "Error"
+
+
+def test_prometheus_scrapes_the_api_that_publishes_the_gauges():
+    prometheus = load_yaml("configs/prometheus.yml")
+    scrape = prometheus["scrape_configs"][0]
+    assert scrape["metrics_path"] == "/metrics"
+    assert "api:8000" in scrape["static_configs"][0]["targets"]

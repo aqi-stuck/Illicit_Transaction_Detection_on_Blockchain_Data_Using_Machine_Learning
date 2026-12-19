@@ -78,8 +78,8 @@
 - [x] Add a drift score (PSI or KS test) as a gauge → `src/monitoring/drift.py`
 - [x] Add rolling precision and recall gauges (from replay, using true labels) → `src/monitoring/performance.py`, `POST /feedback`
 - [x] Add an error counter → `illicit_prediction_errors_total`, verified in `notebooks/week8_monitoring/12_error_counter.ipynb`
-- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `configs/prometheus.yml`
-- [ ] Add a Grafana alert rule for high drift
+- [ ] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall
+- [ ] Add a Grafana alert rule for high drift → provisioned in `app/grafana/provisioning/alerting/high-drift.yml`; runtime verification pending
 - [ ] Connect Sentry (Python SDK with the FastAPI integration)
 - [ ] Send a deliberately malformed request and confirm Sentry catches it
 - [ ] Run the full replay and record a screen capture as a backup

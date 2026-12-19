@@ -111,6 +111,15 @@ simulated replay check against scikit-learn.
 `notebooks/week8_monitoring/12_error_counter.ipynb`. Schema-validation
 rejections happen before the prediction endpoint and are not included.
 
+A Grafana high-drift alert is provisioned in
+`app/grafana/provisioning/alerting/high-drift.yml`: it checks the worst
+feature PSI every 20 seconds and triggers when PSI is above 0.25 for one
+minute, after the 500-request window fills. Before the window fills, the rule
+reports No Data; query failures report Error. The threshold is a monitoring
+convention, not proof of incorrect predictions. Runtime verification of this
+rule is still pending, and external notifications require a configured
+Grafana contact point.
+
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated
 locally and is not checked into Git, CI creates a disposable synthetic bundle
