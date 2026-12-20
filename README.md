@@ -69,7 +69,10 @@ The services are bound to localhost: API `http://localhost:8000`, Prometheus
 `http://localhost:9090`, Grafana `http://localhost:3000` (local demo login:
 `admin` / `admin`). Set `GRAFANA_ADMIN_PASSWORD` before starting if the
 instance will be shared. Grafana's Prometheus datasource is provisioned
-automatically.
+automatically, along with a dashboard in the **Elliptic monitoring** folder and
+a high-feature-drift alert rule. The dashboard is defined in
+`app/grafana/dashboards/elliptic-monitoring.json`; its file provider is
+`app/grafana/provisioning/dashboards/dashboards.yml`.
 
 With the API running and the Elliptic CSVs in `elliptic_bitcoin_dataset/`, replay
 the labelled test transactions in chronological order:
@@ -118,7 +121,9 @@ minute, after the 500-request window fills. Before the window fills, the rule
 reports No Data; query failures report Error. The threshold is a monitoring
 convention, not proof of incorrect predictions. Runtime verification of this
 rule is still pending, and external notifications require a configured
-Grafana contact point.
+Grafana contact point. The provisioned dashboard and alert files are
+configuration-tested, but runtime UI verification still requires the local
+Compose stack to start successfully.
 
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated

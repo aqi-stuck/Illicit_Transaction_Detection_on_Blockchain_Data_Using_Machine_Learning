@@ -1,0 +1,138 @@
+{
+  "uid": "elliptic-monitoring",
+  "title": "Elliptic transaction monitoring",
+  "description": "Local monitoring for historical Elliptic replay; this is not a live blockchain feed.",
+  "tags": ["elliptic", "replay", "monitoring"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Prediction traffic by decision",
+      "description": "Successful predictions per second, grouped by predicted label; 1 means flagged illicit, not confirmed illicit.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "elliptic-prometheus"},
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "reqps", "min": 0}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (predicted_label) (rate(illicit_predictions_total[5m]))",
+          "legendFormat": "predicted {{predicted_label}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Flagged-illicit share",
+      "description": "Fraction of successful predictions flagged illicit over five minutes, not ground-truth prevalence. No traffic means no meaningful fraction.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "elliptic-prometheus"},
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(illicit_predictions_total{predicted_label=\"1\"}[5m])) or vector(0)) / sum(rate(illicit_predictions_total[5m]))",
+          "legendFormat": "flagged share"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Prediction latency",
+      "description": "Estimated p50 and p95 latency from histogram buckets; includes attempts that reach the prediction handler and fail.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "elliptic-prometheus"},
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(illicit_prediction_latency_seconds_bucket[5m])))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(illicit_prediction_latency_seconds_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Worst feature drift (PSI)",
+      "description": "Worst feature PSI against training. Displayed only after the 500-request window fills; 0.25 is a conventional warning threshold, not proof of incorrect predictions.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "elliptic-prometheus"},
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "illicit_drift_psi and on(job, instance) (illicit_drift_window_size >= 500)",
+          "legendFormat": "worst PSI"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Rolling illicit precision and recall",
+      "description": "Requires true-label feedback after prediction. A zero can mean an undefined denominator; small windows are noisy. No feedback is shown as no data.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "elliptic-prometheus"},
+      "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "illicit_rolling_precision and on(job, instance) (illicit_rolling_window_size > 0)",
+          "legendFormat": "precision"
+        },
+        {
+          "refId": "B",
+          "expr": "illicit_rolling_recall and on(job, instance) (illicit_rolling_window_size > 0)",
+          "legendFormat": "recall"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Monitoring window sizes",
+      "description": "Drift needs 500 predictions before its first score. Labelled feedback fills the precision/recall window; the maximum is configurable.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "elliptic-prometheus"},
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "illicit_drift_window_size", "legendFormat": "drift requests"},
+        {"refId": "B", "expr": "illicit_rolling_window_size", "legendFormat": "labelled outcomes"}
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Prediction-pipeline errors",
+      "description": "Prediction-handler errors per second. Pydantic schema rejections are not counted.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "elliptic-prometheus"},
+      "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "reqps", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "rate(illicit_prediction_errors_total[5m])", "legendFormat": "prediction errors"}
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Interpreting this demo",
+      "type": "text",
+      "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8},
+      "options": {
+        "mode": "markdown",
+        "content": "This dashboard shows **simulated replay of historical Elliptic transactions**, not a live blockchain feed.\n\nFlagged share is a model decision, not confirmed illicit prevalence. Precision and recall require delayed ground-truth feedback. Missing data, low support, and zero denominators need careful interpretation."
+      }
+    }
+  ]
+}
