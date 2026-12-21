@@ -78,7 +78,7 @@
 - [x] Add a drift score (PSI or KS test) as a gauge → `src/monitoring/drift.py`
 - [x] Add rolling precision and recall gauges (from replay, using true labels) → `src/monitoring/performance.py`, `POST /feedback`
 - [x] Add an error counter → `illicit_prediction_errors_total`, verified in `notebooks/week8_monitoring/12_error_counter.ipynb`
-- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `app/grafana/dashboards/elliptic-monitoring.json` (provisioned and confirmed by Grafana API; visual screenshot pending)
+- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `app/grafana/dashboards/elliptic-monitoring.json` (provisioned and confirmed by Grafana API; the user's Windows Grafana dashboard was also aligned to the project metrics)
 - [x] Add a Grafana alert rule for high drift → `app/grafana/provisioning/alerting/high-drift.yml` (runtime rule entered firing state after a 500-request historical smoke replay; notification delivery not verified)
 - [x] Connect Sentry (Python SDK with the FastAPI integration) → `app/observability.py` (optional DSN, tracing, and warning/error logs)
 - [x] Trigger a deliberate FastAPI error and confirm Sentry catches it → `ILLICIT-TRANSACTION-API-1`
@@ -88,7 +88,7 @@
 - [x] Describe monitoring honestly as simulated streaming with replayed data → `docs/final_report.md`
 - [x] Prepare detailed viva study guide → `docs/viva_preparation.md`
 - [x] Take a Sentry screenshot → `outputs/Sentry_error.png` (local, Git-ignored)
-- [ ] Take a Grafana dashboard screenshot with data
+- [x] Take Grafana screenshots with data → `outputs/Grafana_dashboard.png`, `outputs/Grafana_drift_quality.png` (local, Git-ignored)
 - [ ] Build the final presentation and rehearse the live demo
 
 ## If You Fall Behind

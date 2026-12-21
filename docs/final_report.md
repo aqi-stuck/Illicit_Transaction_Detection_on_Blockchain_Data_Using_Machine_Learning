@@ -145,7 +145,7 @@ Prometheus metrics include prediction counts, latency, risk-score distribution, 
 
 The replay sends labelled historical test rows to the API in chronological order, with features only in prediction requests and labels sent afterwards as simulated feedback. Two five-transaction WSL smoke runs and a 500-transaction monitoring smoke replay succeeded. The latter populated prediction, drift and delayed-feedback metrics. This is **simulated historical streaming**, not live blockchain ingestion. The full replay and backup recording remain pending. In-process notebooks also verified metrics and feedback calculations.
 
-Sentry was configured with FastAPI/Starlette integration and optional DSN; a deliberate temporary API error reached Sentry and was resolved. `outputs/Sentry_error.png` is a local screenshot of that controlled event. It was a test, not a discovered production bug. Ordinary validation errors and exceptions caught and converted into HTTP responses are not automatically guaranteed to appear as Sentry issues. Grafana's provisioned dashboard and Prometheus datasource are confirmed by the Grafana API; a visual dashboard screenshot with data remains pending.
+Sentry was configured with FastAPI/Starlette integration and optional DSN; a deliberate temporary API error reached Sentry and was resolved. `outputs/Sentry_error.png` is a local screenshot of that controlled event. It was a test, not a discovered production bug. Ordinary validation errors and exceptions caught and converted into HTTP responses are not automatically guaranteed to appear as Sentry issues. In addition to confirming the project's provisioned dashboard and Prometheus datasource through Grafana's API, the user's Windows Grafana dashboard was aligned with the project's `illicit_*` metrics and its existing Prometheus source at `localhost:9090`. Local screenshots show 506 historical replay predictions, a 3.75% model-flagged share, PSI 27.6, and rolling recall 94.1%: `outputs/Grafana_dashboard.png` and `outputs/Grafana_drift_quality.png`. These are snapshots of historical replay monitoring, not a live blockchain feed. All three screenshots are local, Git-ignored evidence.
 
 ## 6. Limitations and future work
 
@@ -173,7 +173,7 @@ Existing local figures (the `figures/` and `outputs/` directories are Git-ignore
 2. Test confusion matrix and PR curve: `figures/week5/test_confusion_primary.png`, `figures/week5/test_precision_recall_primary.png`.
 3. SHAP importance and beeswarm: `figures/week6/shap_feature_importance.png`, `figures/week6/shap_beeswarm.png`.
 4. Test performance by time step: `figures/week6/tree_per_step_performance.png`.
-5. Sentry controlled event: `outputs/Sentry_error.png`; Grafana screenshot **pending**.
+5. Monitoring screenshots: `outputs/Sentry_error.png`, `outputs/Grafana_dashboard.png`, and `outputs/Grafana_drift_quality.png`.
 
 Source artifacts include the executed Week 3–6 notebooks, `figures/week5/test_metrics.csv`, `figures/week6/gcn_tree_test_comparison.csv`, `figures/week6/tree_temporal_window_summary.csv`, `figures/week6/shap_validation_importance.csv`, and Week 8 monitoring notebooks. Some analysis notebooks and source files are currently untracked; keep them with the project to reproduce these results.
 
