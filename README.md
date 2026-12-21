@@ -125,6 +125,15 @@ Grafana contact point. The provisioned dashboard and alert files are
 configuration-tested, but runtime UI verification still requires the local
 Compose stack to start successfully.
 
+Sentry error monitoring is enabled when `SENTRY_DSN` is set; otherwise the SDK
+is disabled and the API remains usable offline. Set `SENTRY_ENVIRONMENT` to
+label events (defaults to `local`). The DSN is injected into the API container
+through Compose environment interpolation—keep it in an environment variable
+or secret manager, never commit it. FastAPI and Starlette integrations are
+initialized before the API app is constructed, with default PII collection
+disabled. The SDK setup is configuration-tested; a real event delivery still
+requires a project DSN and is verified in the next checklist step.
+
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated
 locally and is not checked into Git, CI creates a disposable synthetic bundle

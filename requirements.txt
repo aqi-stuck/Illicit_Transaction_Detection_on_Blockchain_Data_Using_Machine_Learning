@@ -1,0 +1,28 @@
+# Reproducible project environment: Python 3.11
+# CPU-only PyTorch wheels for Windows/Linux/macOS.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.5.2
+xgboost==2.1.4
+lightgbm==4.5.0
+imbalanced-learn==0.12.4
+torch==2.5.1+cpu
+torch-geometric==2.6.1
+shap==0.46.0
+
+# Notebooks, analysis, graph visualisation, tracking, API and tests
+notebook==7.3.2
+matplotlib==3.9.4
+seaborn==0.13.2
+umap-learn==0.5.7
+networkx==3.4.2
+pyvis==0.3.2
+mlflow==2.19.0
+fastapi==0.115.8
+uvicorn==0.34.0
+prometheus-client==0.21.1
+sentry-sdk==2.78.0
+pytest==8.3.4
+joblib==1.4.2

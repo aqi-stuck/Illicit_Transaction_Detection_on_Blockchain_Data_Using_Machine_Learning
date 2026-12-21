@@ -4,6 +4,9 @@ services:
   api:
     image: elliptic-api:local
     pull_policy: build
+    environment:
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-local}
     build:
       context: ..
       dockerfile: app/Dockerfile

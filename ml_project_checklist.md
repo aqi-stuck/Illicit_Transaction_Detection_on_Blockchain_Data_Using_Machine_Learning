@@ -80,7 +80,7 @@
 - [x] Add an error counter → `illicit_prediction_errors_total`, verified in `notebooks/week8_monitoring/12_error_counter.ipynb`
 - [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `app/grafana/dashboards/elliptic-monitoring.json` (provisioned; UI verification pending)
 - [ ] Add a Grafana alert rule for high drift → provisioned in `app/grafana/provisioning/alerting/high-drift.yml`; runtime verification pending
-- [ ] Connect Sentry (Python SDK with the FastAPI integration)
+- [x] Connect Sentry (Python SDK with the FastAPI integration) → `app/observability.py` (requires `SENTRY_DSN` for delivery)
 - [ ] Send a deliberately malformed request and confirm Sentry catches it
 - [ ] Run the full replay and record a screen capture as a backup
 - [ ] Write the final report (results tables, curves, SHAP, per-time-step analysis, limitations)
