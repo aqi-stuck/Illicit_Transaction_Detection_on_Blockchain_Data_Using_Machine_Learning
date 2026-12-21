@@ -127,12 +127,15 @@ Compose stack to start successfully.
 
 Sentry error monitoring is enabled when `SENTRY_DSN` is set; otherwise the SDK
 is disabled and the API remains usable offline. Set `SENTRY_ENVIRONMENT` to
-label events (defaults to `local`). The DSN is injected into the API container
-through Compose environment interpolation—keep it in an environment variable
-or secret manager, never commit it. FastAPI and Starlette integrations are
-initialized before the API app is constructed, with default PII collection
-disabled. The SDK setup is configuration-tested; a real event delivery still
-requires a project DSN and is verified in the next checklist step.
+label events (defaults to `local`). Tracing samples 100% locally and defaults
+to 10% in other environments; override this with `SENTRY_TRACES_SAMPLE_RATE`.
+Warnings and errors are captured as logs, errors can create Sentry issues, and
+default PII collection is disabled. For deployment, provide `SENTRY_DSN`,
+`SENTRY_ENVIRONMENT=production`, and `SENTRY_RELEASE` through the hosting
+platform's environment or secret configuration; Compose passes these through
+to the API. The DSN is a secret—never commit it. FastAPI and Starlette
+integrations are initialized before the API app is constructed. A controlled
+FastAPI error has been sent through the running app and verified in Sentry.
 
 GitHub Actions runs the test suite and builds (but does not publish) the API
 image on pushes and pull requests. Since the real frozen model is generated
