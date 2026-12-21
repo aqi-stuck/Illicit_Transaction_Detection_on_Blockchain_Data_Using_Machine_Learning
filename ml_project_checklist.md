@@ -87,10 +87,54 @@
 - [x] Write the final report (results tables, curves, SHAP, per-time-step analysis, limitations) → `docs/final_report.md`
 - [x] Describe monitoring honestly as simulated streaming with replayed data → `docs/final_report.md`
 - [x] Prepare detailed viva study guide → `docs/viva_preparation.md`
+- [x] Prepare audience-facing project presentation guide → `explanation.md`
 - [x] Take a Sentry screenshot → `outputs/Sentry_error.png` (local, Git-ignored)
 - [x] Take Grafana screenshots with data → `outputs/Grafana_dashboard.png`, `outputs/Grafana_drift_quality.png` (local, Git-ignored)
 - [x] Save model evaluation/training figures for the demo → `outputs/Model_*.png` (local, Git-ignored; includes test, temporal, SHAP, threshold and GCN-training plots)
 - [ ] Build the final presentation and rehearse the live demo
+
+## Live Demo: Copy/Paste Commands
+
+Run these in **WSL** from the project root. Use the WSL virtual environment; plain `python` may not be on the WSL PATH.
+
+```bash
+cd "/mnt/d/manjaro_files/projects(progress)/ilicit transaction bitcoin ml/Illicit_Transaction_Detection_on_Blockchain_Data_Using_Machine_Learning"
+```
+
+Start the API, Prometheus, and Compose Grafana only if they are not already running:
+
+```bash
+docker compose -f app/docker-compose.yml up -d --build
+```
+
+Verify readiness and that Prometheus can scrape the API:
+
+```bash
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:9090/-/healthy
+curl -fsS http://127.0.0.1:9090/api/v1/targets
+```
+
+Replay 500 historical test rows gradually so prediction, feedback, and drift metrics move during the demo:
+
+```bash
+~/.venvs/elliptic-ml/bin/python scripts/replay.py \
+  --limit 500 \
+  --delay-seconds 0.2 \
+  --output outputs/grafana_live_demo.csv
+```
+
+While the replay runs, open the **Windows Grafana** dashboard at:
+
+```text
+http://localhost:3000/d/ml-model-monitoring/ml-model-monitoring-illicit-transaction-detector
+```
+
+Set **Last 15 minutes** and **5s refresh**. This Windows Grafana uses Prometheus at `http://localhost:9090`; it is separate from the Grafana container in the WSL Compose stack. Prometheus scrapes every 15 seconds. Wait for at least one scrape, and note that the PSI/alert window requires 500 predictions. This is a paced historical smoke replay—not live blockchain traffic or the full replay.
+
+If Compose recreates the API, its in-memory drift and feedback windows restart empty; run the 500-row replay after the API is healthy.
+
+For model training and recorded metrics, open `notebooks/week5_imbalance_mlp/07_imbalance_mlp_tuning.ipynb` and use its saved outputs, then show the model figures in `outputs/`. Do not present `Model_gcn_training_curve.png` as the XGBoost training curve; it belongs to the GCN comparison.
 
 ## If You Fall Behind
 
