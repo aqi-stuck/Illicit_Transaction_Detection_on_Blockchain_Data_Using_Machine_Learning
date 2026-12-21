@@ -78,11 +78,11 @@
 - [x] Add a drift score (PSI or KS test) as a gauge → `src/monitoring/drift.py`
 - [x] Add rolling precision and recall gauges (from replay, using true labels) → `src/monitoring/performance.py`, `POST /feedback`
 - [x] Add an error counter → `illicit_prediction_errors_total`, verified in `notebooks/week8_monitoring/12_error_counter.ipynb`
-- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `app/grafana/dashboards/elliptic-monitoring.json` (provisioned; UI verification pending)
-- [ ] Add a Grafana alert rule for high drift → provisioned in `app/grafana/provisioning/alerting/high-drift.yml`; runtime verification pending
+- [x] Build the Grafana dashboard: traffic and latency, flagged-illicit rate, drift, precision/recall → `app/grafana/dashboards/elliptic-monitoring.json` (provisioned and confirmed by Grafana API; visual screenshot pending)
+- [x] Add a Grafana alert rule for high drift → `app/grafana/provisioning/alerting/high-drift.yml` (runtime rule entered firing state after a 500-request historical smoke replay; notification delivery not verified)
 - [x] Connect Sentry (Python SDK with the FastAPI integration) → `app/observability.py` (optional DSN, tracing, and warning/error logs)
 - [x] Trigger a deliberate FastAPI error and confirm Sentry catches it → `ILLICIT-TRANSACTION-API-1`
-- [x] Run a small API replay with delayed feedback → two 5-transaction WSL runs
+- [x] Run a small API replay with delayed feedback → two 5-transaction WSL runs and one 500-transaction monitoring smoke replay
 - [ ] Run the full replay and record a screen capture as a backup
 - [x] Write the final report (results tables, curves, SHAP, per-time-step analysis, limitations) → `docs/final_report.md`
 - [x] Describe monitoring honestly as simulated streaming with replayed data → `docs/final_report.md`
