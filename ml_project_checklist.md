@@ -82,10 +82,13 @@
 - [ ] Add a Grafana alert rule for high drift → provisioned in `app/grafana/provisioning/alerting/high-drift.yml`; runtime verification pending
 - [x] Connect Sentry (Python SDK with the FastAPI integration) → `app/observability.py` (optional DSN, tracing, and warning/error logs)
 - [x] Trigger a deliberate FastAPI error and confirm Sentry catches it → `ILLICIT-TRANSACTION-API-1`
+- [x] Run a small API replay with delayed feedback → two 5-transaction WSL runs
 - [ ] Run the full replay and record a screen capture as a backup
-- [ ] Write the final report (results tables, curves, SHAP, per-time-step analysis, limitations)
-- [ ] Describe monitoring honestly as simulated streaming with replayed data
-- [ ] Take dashboard and Sentry screenshots
+- [x] Write the final report (results tables, curves, SHAP, per-time-step analysis, limitations) → `docs/final_report.md`
+- [x] Describe monitoring honestly as simulated streaming with replayed data → `docs/final_report.md`
+- [x] Prepare detailed viva study guide → `docs/viva_preparation.md`
+- [x] Take a Sentry screenshot → `outputs/Sentry_error.png` (local, Git-ignored)
+- [ ] Take a Grafana dashboard screenshot with data
 - [ ] Build the final presentation and rehearse the live demo
 
 ## If You Fall Behind
