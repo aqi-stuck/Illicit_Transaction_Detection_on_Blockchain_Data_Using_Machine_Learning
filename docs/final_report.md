@@ -1,0 +1,180 @@
+# Illicit Transaction Detection on Blockchain Data Using Machine Learning
+
+**Project report**  
+Student, course, instructor, institution and submission date: *to be completed by the student*.
+
+## Abstract
+
+This project investigates whether machine-learning models can identify labelled illicit Bitcoin transactions in the Elliptic dataset. It compares tabular classifiers and a graph convolutional network (GCN), taking account of class imbalance and the order of transactions in time. The validation-selected model is XGBoost trained with SMOTE applied only to the training split. At a validation-selected threshold of 0.55, its recorded test precision, recall, F1 and average precision are 0.8517, 0.7211, 0.7810 and 0.7999, respectively. These overall figures hide a severe decline: recall falls from 0.8512 in test steps 35–42 to 0.0178 in steps 43–49. An inference API and monitoring configuration were built; a five-transaction historical replay and a controlled Sentry error were verified, but Grafana/Prometheus runtime verification and the full replay remain incomplete. The system is a research prototype and **does not consume a live blockchain feed**.
+
+## 1. Introduction and objective
+
+Bitcoin transactions form a network of value flows. Investigators may want to prioritize suspicious activity for review, but manually examining every transaction is impractical. A classifier can assign a risk score from available transaction features; it cannot establish criminal intent or replace investigation.
+
+The objectives were to:
+
+1. Explore the Elliptic dataset and its class imbalance.
+2. Compare classifiers using later time periods for validation and testing.
+3. Address imbalance without leaking validation or test labels into training.
+4. Compare graph and tabular methods and explain a selected tree model.
+5. Package the selected model in an API and demonstrate monitoring using historical replay.
+
+## 2. Data and exploration
+
+The Elliptic dataset contains 203,769 transaction nodes, 234,355 directed edges and 49 discrete time steps. Each node has 165 anonymised features: 94 local features and 71 aggregated neighbourhood features. The graph experiment stores each raw edge in both directions, resulting in 468,710 graph edges. An edge represents a transaction flow; a node is a transaction, not a person.
+
+| Dataset population | Count | Share |
+|---|---:|---:|
+| Labelled licit | 42,019 | 90.24% of labelled |
+| Labelled illicit | 4,545 | 9.76% of labelled |
+| Unknown | 157,205 | 77.15% of all nodes |
+| All nodes | 203,769 | 100% |
+
+Source labels are `1 = illicit`, `2 = licit` and `unknown = unlabelled`; the project maps them to 1, 0 and -1 respectively. Unknown nodes are excluded from supervised loss and classification metrics, but can provide graph context. Reported rates therefore describe the **labelled subset**, not the prevalence of illicit activity across the whole network. No missing feature values were found among labelled transactions. The data and labels may not represent present-day transactions or all illicit behaviour.
+
+Class proportions vary over time. The EDA notes an average per-step labelled illicit rate of 13.37% in steps 1–34 versus 6.77% in steps 35–49; these are averages of step rates, not pooled proportions. The pooled test prevalence is 6.50%. Exploratory full-dataset correlations and visualisations are descriptive only and were not used for test-informed feature selection. Source: `notebooks/week2_eda/EDA_FINDINGS.md`.
+
+## 3. Methodology
+
+### 3.1 Chronological split and leakage controls
+
+| Split | Time steps | Labelled rows | Illicit rows |
+|---|---:|---:|---:|
+| Training | 1–31 | 27,615 | 3,060 |
+| Validation | 32–34 | 2,279 | 402 |
+| Test | 35–49 | 16,670 | 1,083 |
+
+The split simulates training on earlier observations and testing on later ones. Model fitting, standardisation, resampling, early stopping, hyperparameter selection and threshold selection were restricted to training and validation as appropriate. Scaling for logistic regression, MLP and GCN was fitted on training data; tree models used raw features. SMOTE was fitted on training rows only. The test period was first evaluated in Week 5. Later GCN comparison and analysis reused that period after tree results were known, so **later comparisons are not fully blind**. Selection and repeated analysis on one validation window can also overfit it.
+
+### 3.2 Models and imbalance
+
+The experiments included logistic regression, random forest, XGBoost, LightGBM, a two-hidden-layer MLP and a two-layer GCN. XGBoost builds an ensemble of trees sequentially; LightGBM is another boosted-tree implementation. The GCN combines node features with graph-neighbour information. Its training and validation snapshots contain nodes only through their respective cutoffs, while test evaluation uses a graph snapshot through each test step. All nodes within a step are available together, so this is not transaction-by-transaction live inference.
+
+The XGBoost imbalance experiment compared no treatment, class weighting and SMOTE. SMOTE synthesises minority training examples by interpolating between minority neighbours; it does not add new labelled real transactions. The recorded run changed the training set from 27,615 rows with 11.08% illicit to 49,110 rows with 50% synthetic-and-original minority examples. Synthetic examples may not faithfully represent real transactions.
+
+| XGBoost treatment | Validation average precision | Validation F1 at 0.5 | Validation-tuned threshold |
+|---|---:|---:|---:|
+| No treatment | 0.9965 | 0.9708 | 0.35 |
+| Class weighting | 0.9968 | 0.9765 | 0.75 |
+| SMOTE | 0.9971 | 0.9774 | 0.40 |
+| SMOTE + tuned hyperparameters | 0.9972 | 0.9777 | 0.55 |
+
+The tuned model differs in hyperparameters from the first three, so it is not a pure treatment-only comparison. It was selected using validation average precision, not the later test leaderboard. The selected settings were `max_depth=8`, `learning_rate=0.05` and `best_iteration=155` (zero-based). The decision threshold 0.55 was selected on validation for F1. A higher threshold generally reduces flags and may trade recall for precision, but the exact trade-off depends on the data.
+
+The saved freeze bundle contains the reconstructed selected configuration, feature order and threshold; `scaler=None` is intentional for raw tree features. The originally evaluated fitted tree was not saved. The reconstructed model matches recorded validation summary checks, but those checks do **not** prove identical weights or predictions to the original Week 5 model. Therefore the Week 5 test numbers below describe the original evaluation, not an independently demonstrated exact score for the reconstructed deployment bundle.
+
+### 3.3 Evaluation measures
+
+For illicit as the positive class, TP means an illicit transaction flagged illicit, FP a licit transaction flagged illicit, and FN an illicit transaction missed:
+
+- **Precision** = TP / (TP + FP): how many flagged transactions were labelled illicit.
+- **Recall** = TP / (TP + FN): how many labelled illicit transactions were found.
+- **F1** = 2 × precision × recall / (precision + recall).
+- **Average precision (AP)** summarises the precision–recall curve across thresholds; project tables call it `pr_auc_illicit`. It is the scikit-learn average precision, not necessarily trapezoidal PR area.
+- **ROC-AUC** measures ranking across true-positive and false-positive rates.
+
+Accuracy alone is misleading for an imbalanced dataset: predicting every labelled transaction as licit would miss every illicit one. AP and ROC-AUC use scores across thresholds; precision, recall and F1 depend on the chosen threshold. Risk scores should not be assumed to be perfectly calibrated probabilities, especially after resampling and distribution shift.
+
+## 4. Results
+
+### 4.1 Validation model comparison
+
+The earlier baseline experiments at threshold 0.5 gave:
+
+| Model / feature set | Precision | Recall | F1 | Average precision |
+|---|---:|---:|---:|---:|
+| Logistic regression, all | 0.6158 | 0.9129 | 0.7355 | 0.7896 |
+| Random forest, all | 0.9897 | 0.9552 | 0.9722 | 0.9934 |
+| XGBoost, local only | 0.9795 | 0.9527 | 0.9660 | 0.9957 |
+| XGBoost, local + aggregated | 0.9922 | 0.9502 | 0.9708 | 0.9965 |
+| LightGBM, all | 0.9872 | 0.9577 | 0.9722 | 0.9956 |
+| MLP, all | 0.9219 | 0.8806 | 0.9008 | 0.9499 |
+
+For the specific Week 4 setup, the additional aggregated features improved validation average precision by approximately 0.0008; this is a small observed difference, not a general causal finding. The very high validation scores must not be substituted for later test performance.
+
+### 4.2 Test comparison at frozen thresholds
+
+| Model | Threshold | Precision | Recall | F1 | Average precision | ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| XGBoost, no treatment | 0.35 | 0.9076 | 0.7258 | 0.8066 | 0.7924 | 0.9273 |
+| XGBoost, class weights | 0.75 | 0.9086 | 0.7248 | 0.8064 | 0.7898 | 0.9189 |
+| XGBoost, SMOTE | 0.40 | 0.8936 | 0.7211 | 0.7982 | 0.8003 | 0.9355 |
+| **Selected XGBoost, SMOTE + tuning** | **0.55** | **0.8517** | **0.7211** | **0.7810** | **0.7999** | **0.9406** |
+| MLP | 0.45 | 0.6010 | 0.4367 | 0.5059 | 0.5181 | 0.8822 |
+| GCN | 0.90 | 0.4249 | 0.2770 | 0.3354 | 0.3330 | 0.8479 |
+
+The test F1 for unweighted XGBoost is higher than the selected model's; this does not justify retrospectively calling it the validation-selected winner. The GCN was evaluated later with step-batched graph information; it also differs from the tree in architecture, preprocessing and imbalance handling. This comparison does not isolate why it performed worse.
+
+For the selected Week 5 model, the test confusion matrix is:
+
+| Actual / predicted | Licit | Illicit |
+|---|---:|---:|
+| Licit | 15,451 | 136 |
+| Illicit | 302 | 781 |
+
+Thus 302 of 1,083 labelled illicit transactions were missed, and 136 licit transactions were flagged. This is a substantial operational limitation.
+
+![Recorded test confusion matrix](../figures/week5/test_confusion_primary.png)
+
+![Recorded test precision–recall curve](../figures/week5/test_precision_recall_primary.png)
+
+### 4.3 Change over test time
+
+At the fixed 0.55 threshold, pooled counts show:
+
+| Window | TP | FP | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Steps 35–42 | 778 | 61 | 136 | 0.9273 | 0.8512 | 0.8876 |
+| Steps 43–49 | 3 | 75 | 166 | 0.0385 | 0.0178 | 0.0243 |
+
+At step 43 the model caught 0 of 24 labelled illicit transactions. At step 48 no transactions were flagged, so precision is undefined rather than zero. These figures describe an observed change; they do not by themselves establish its cause. Low per-step illicit support makes some individual estimates unstable. Window scores pool counts rather than average step metrics.
+
+![Per-step precision, recall and F1 with illicit support](../figures/week6/tree_per_step_performance.png)
+
+### 4.4 Explainability
+
+Tree SHAP was applied to 256 validation rows using the reconstructed tree and a tree path-dependent baseline. On that sample, the leading mean absolute contributions were `feat_53` (1.0508), `feat_5` (0.6152), `feat_46` (0.3533), `feat_16` (0.3527) and `feat_55` (0.2957). Contributions are on the model's margin/log-odds scale: positive values raise the model output relative to its baseline and negative values lower it. The feature names are anonymised, correlated features can share attribution, and these scores do not show causation or apply automatically to all future data.
+
+![Mean absolute SHAP contributions on the validation sample](../figures/week6/shap_feature_importance.png)
+
+## 5. Prototype and monitoring
+
+The frozen inference bundle is loaded by a FastAPI service. `POST /predict` validates and scores the 165 features, `GET /health` reports readiness and `GET /metrics` exposes Prometheus metrics. `POST /feedback` accepts a subsequent true label and predicted label to update a rolling monitoring window; feedback does not retrain the model. The API container, Prometheus and Grafana are defined in Compose.
+
+Prometheus metrics include prediction counts, latency, risk-score distribution, prediction errors and rolling precision/recall. The feature-drift gauge is the maximum per-feature population stability index (PSI) against a training-period reference. Its 500-request window must fill before the configured alert query considers the score. PSI above 0.25 is a heuristic threshold for investigation, not proof of incorrect predictions. The provisioned Grafana rule checks at 20-second intervals and has a one-minute pending period; its loading, firing and notification delivery are **not yet verified**.
+
+The replay sends labelled historical test rows to the API in chronological order, with features only in prediction requests and labels sent afterwards as simulated feedback. Two five-transaction WSL smoke runs succeeded. This is **simulated historical streaming**, not live blockchain ingestion. The full replay and backup recording remain pending. In-process notebooks also verified metrics and feedback calculations.
+
+Sentry was configured with FastAPI/Starlette integration and optional DSN; a deliberate temporary API error reached Sentry and was resolved. `outputs/Sentry_error.png` is a local screenshot of that controlled event. It was a test, not a discovered production bug. Ordinary validation errors and exceptions caught and converted into HTTP responses are not automatically guaranteed to appear as Sentry issues. Grafana dashboard screenshot and live runtime verification remain pending: the observed Prometheus container was restarting with `exec format error`.
+
+## 6. Limitations and future work
+
+- **Temporal failure:** the late-window recall collapse makes the current model unsuitable for unattended real-world use.
+- **Label bias:** most nodes are unlabelled; known labels may not represent the wider population.
+- **Single dataset and time split:** results are not evidence of generalisation to current Bitcoin activity or other blockchains.
+- **Evaluation reuse:** the original tree test was inspected before later GCN comparison; future independent data is needed for a genuinely blind assessment.
+- **Model reconstruction:** the final bundle's validation summary matches are not identity proof for the original tested model.
+- **Graph assumptions:** graph evaluation uses within-step batch snapshots and cannot be claimed as transaction-level real-time inference.
+- **Explanation:** SHAP is model-specific, feature identifiers are anonymised, and correlations are not causal explanations.
+- **Deployment:** no live transaction source, compatible online feature engineering, ground-truth feedback service, production security or production deployment is implemented.
+- **Monitoring:** PSI measures input-distribution shift, not accuracy or its cause; small feedback windows and delayed, selective labels can bias precision and recall. The Grafana alert and complete pipeline still require runtime checks.
+
+Future work should first validate on independent later data, investigate the post-step-42 collapse, assess calibration and decision costs, and test robustness. A real-time deployment would additionally need a lawful transaction source, feature computation compatible with the model, leakage-safe temporal graph construction, delayed-label governance, secure infrastructure and human review.
+
+## 7. Conclusion
+
+The project demonstrates a reproducible temporal modelling and inference workflow, not a production AML system. The validation-selected XGBoost + SMOTE model outperformed the tested GCN on the recorded test comparison, but its overall recall conceals a severe later-period failure. The most important conclusion is therefore not merely that a model can obtain a high aggregate score, but that temporal evaluation and monitoring reveal where it may cease to be reliable.
+
+## 8. Figures, evidence and sources
+
+Existing local figures (the `figures/` and `outputs/` directories are Git-ignored and must be retained or regenerated locally):
+
+1. Class balance and temporal illicit rate: `figures/week2/01_overall_class_balance.png`, `figures/week2/03_illicit_rate_over_time.png`.
+2. Test confusion matrix and PR curve: `figures/week5/test_confusion_primary.png`, `figures/week5/test_precision_recall_primary.png`.
+3. SHAP importance and beeswarm: `figures/week6/shap_feature_importance.png`, `figures/week6/shap_beeswarm.png`.
+4. Test performance by time step: `figures/week6/tree_per_step_performance.png`.
+5. Sentry controlled event: `outputs/Sentry_error.png`; Grafana screenshot **pending**.
+
+Source artifacts include the executed Week 3–6 notebooks, `figures/week5/test_metrics.csv`, `figures/week6/gcn_tree_test_comparison.csv`, `figures/week6/tree_temporal_window_summary.csv`, `figures/week6/shap_validation_importance.csv`, and Week 8 monitoring notebooks. Some analysis notebooks and source files are currently untracked; keep them with the project to reproduce these results.
+
+Reference: Weber et al. (2019), *Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics*, https://arxiv.org/abs/1908.02591. Dataset: Elliptic Data Set, distributed through Kaggle.
