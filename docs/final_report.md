@@ -5,7 +5,7 @@ Student, course, instructor, institution and submission date: *to be completed b
 
 ## Abstract
 
-This project investigates whether machine-learning models can identify labelled illicit Bitcoin transactions in the Elliptic dataset. It compares tabular classifiers and a graph convolutional network (GCN), taking account of class imbalance and the order of transactions in time. The validation-selected model is XGBoost trained with SMOTE applied only to the training split. At a validation-selected threshold of 0.55, its recorded test precision, recall, F1 and average precision are 0.8517, 0.7211, 0.7810 and 0.7999, respectively. These overall figures hide a severe decline: recall falls from 0.8512 in test steps 35–42 to 0.0178 in steps 43–49. An inference API and monitoring configuration were built; a five-transaction historical replay and a controlled Sentry error were verified, but Grafana/Prometheus runtime verification and the full replay remain incomplete. The system is a research prototype and **does not consume a live blockchain feed**.
+This project investigates whether machine-learning models can identify labelled illicit Bitcoin transactions in the Elliptic dataset. It compares tabular classifiers and a graph convolutional network (GCN), taking account of class imbalance and the order of transactions in time. The validation-selected model is XGBoost trained with SMOTE applied only to the training split. At a validation-selected threshold of 0.55, its recorded test precision, recall, F1 and average precision are 0.8517, 0.7211, 0.7810 and 0.7999, respectively. These overall figures hide a severe decline: recall falls from 0.8512 in test steps 35–42 to 0.0178 in steps 43–49. An inference API and monitoring configuration were built; Prometheus and Grafana runtime health and the configured high-drift rule were verified with a 500-request historical smoke replay, and controlled Sentry and Grafana screenshots were saved. The full replay and recording remain incomplete. The system is a research prototype and **does not consume a live blockchain feed**.
 
 ## 1. Introduction and objective
 
@@ -157,7 +157,7 @@ Sentry was configured with FastAPI/Starlette integration and optional DSN; a del
 - **Graph assumptions:** graph evaluation uses within-step batch snapshots and cannot be claimed as transaction-level real-time inference.
 - **Explanation:** SHAP is model-specific, feature identifiers are anonymised, and correlations are not causal explanations.
 - **Deployment:** no live transaction source, compatible online feature engineering, ground-truth feedback service, production security or production deployment is implemented.
-- **Monitoring:** PSI measures input-distribution shift, not accuracy or its cause; small feedback windows and delayed, selective labels can bias precision and recall. The Grafana alert and complete pipeline still require runtime checks.
+- **Monitoring:** PSI measures input-distribution shift, not accuracy or its cause; small feedback windows and delayed, selective labels can bias precision and recall. The high-drift rule fired during the historical smoke replay, but notification delivery, a full replay and the recording remain unverified.
 
 Future work should first validate on independent later data, investigate the post-step-42 collapse, assess calibration and decision costs, and test robustness. A real-time deployment would additionally need a lawful transaction source, feature computation compatible with the model, leakage-safe temporal graph construction, delayed-label governance, secure infrastructure and human review.
 
@@ -174,6 +174,7 @@ Existing local figures (the `figures/` and `outputs/` directories are Git-ignore
 3. SHAP importance and beeswarm: `figures/week6/shap_feature_importance.png`, `figures/week6/shap_beeswarm.png`.
 4. Test performance by time step: `figures/week6/tree_per_step_performance.png`.
 5. Monitoring screenshots: `outputs/Sentry_error.png`, `outputs/Grafana_dashboard.png`, and `outputs/Grafana_drift_quality.png`.
+6. Model evidence screenshots: `outputs/Model_test_confusion_matrix.png`, `outputs/Model_precision_recall_curve.png`, `outputs/Model_temporal_performance.png`, `outputs/Model_initial_SMOTE_threshold_sweep.png`, `outputs/Model_gcn_training_curve.png`, and `outputs/Model_shap_feature_importance.png`. These are local copies of the plots in `figures/`.
 
 Source artifacts include the executed Week 3–6 notebooks, `figures/week5/test_metrics.csv`, `figures/week6/gcn_tree_test_comparison.csv`, `figures/week6/tree_temporal_window_summary.csv`, `figures/week6/shap_validation_importance.csv`, and Week 8 monitoring notebooks. Some analysis notebooks and source files are currently untracked; keep them with the project to reproduce these results.
 

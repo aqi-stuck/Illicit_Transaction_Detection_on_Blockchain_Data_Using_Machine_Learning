@@ -89,6 +89,7 @@
 - [x] Prepare detailed viva study guide → `docs/viva_preparation.md`
 - [x] Take a Sentry screenshot → `outputs/Sentry_error.png` (local, Git-ignored)
 - [x] Take Grafana screenshots with data → `outputs/Grafana_dashboard.png`, `outputs/Grafana_drift_quality.png` (local, Git-ignored)
+- [x] Save model evaluation/training figures for the demo → `outputs/Model_*.png` (local, Git-ignored; includes test, temporal, SHAP, threshold and GCN-training plots)
 - [ ] Build the final presentation and rehearse the live demo
 
 ## If You Fall Behind
