@@ -1,11 +1,11 @@
 # Illicit_Transaction_Detection_on_Blockchain_Data_Using_Machine_Learning
 The dataset is not included because of its size. Download the Elliptic Data Set from Kaggle and place the CSV files in elliptic_bitcoin_dataset/.
 
-## Test results: GCN vs XGBoost
+## Recorded test results: GCN vs XGBoost
 
 On labelled transactions from steps 35–49 (16,670 transactions, including
-1,083 illicit), the validation-selected XGBoost + SMOTE model was compared with
-the GCN. Each model used its validation-selected threshold.
+1,083 illicit), the validation-selected XGBoost + SMOTE model and the
+validation-selected GCN had these recorded test results:
 
 | Metric | XGBoost + SMOTE | GCN |
 |---|---:|---:|
@@ -14,16 +14,23 @@ the GCN. Each model used its validation-selected threshold.
 | Recall | 0.7211 | 0.2770 |
 | F1 | 0.7810 | 0.3354 |
 | PR-AUC | 0.7999 | 0.3330 |
+| ROC-AUC | 0.9406 | 0.8479 |
 | Illicit transactions detected | 781 | 300 |
 
-The GCN performed worse in this experiment, but the comparison does not isolate
-the cause: the models also differ in architecture, class weighting and feature
-handling. The tree already uses neighbourhood-derived features.
+The locally saved API bundle (`models/xgboost_smote_frozen.joblib`) was run once
+against all 16,670 labelled test rows; its metrics match the recorded Week 5
+table at the table's precision. Treat this persisted bundle as the reference for
+deployment and these reproduced results. The earlier Week 5 in-memory estimator
+was not archived, so its bit-for-bit identity cannot be established. The Week 5
+tuning notebook now saves the fitted estimator before test evaluation, and
+notebook 12 loads that bundle rather than fitting another model.
 
-The GCN used graph snapshots containing nodes through each test step, with the
-whole step available as a batch; this is not a transaction-level real-time
-simulation. The tree's test results were already known before GCN development,
-so the comparison was **not fully blind**.
+The GCN was re-evaluated using separate graph snapshots capped at each
+validation and test time step. All nodes within a step are still evaluated as a
+batch, not transaction by transaction. The tree already uses neighbourhood
+features, and the comparison does not isolate why the GCN performed worse. The
+tree test results were known before GCN development, so this comparison was
+**not fully blind**.
 
 See [`09_gcn_tree_comparison.ipynb`](notebooks/week6_gcn_explainability/09_gcn_tree_comparison.ipynb)
 for the executed comparison and further limitations.
@@ -56,8 +63,11 @@ docker run --rm -p 8000:8000 elliptic-api
 ```
 
 The frozen model bundle must exist at
-`models/xgboost_smote_frozen.joblib` before building. Docker was unavailable in
-the development environment, so the image build itself has not yet been run.
+`models/xgboost_smote_frozen.joblib` before building the real-model image. It is
+saved by notebook 07 when the validation-selected estimator is fitted; notebook
+12 reuses it without retraining. The local Compose stack was exercised with
+historical API replays; this verifies the local demo setup, not a production
+deployment.
 
 To start the local API, Prometheus, and Grafana together:
 
@@ -117,13 +127,12 @@ rejections happen before the prediction endpoint and are not included.
 A Grafana high-drift alert is provisioned in
 `app/grafana/provisioning/alerting/high-drift.yml`: it checks the worst
 feature PSI every 20 seconds and triggers when PSI is above 0.25 for one
-minute, after the 500-request window fills. Before the window fills, the rule
-reports No Data; query failures report Error. The threshold is a monitoring
-convention, not proof of incorrect predictions. Runtime verification of this
-rule is still pending, and external notifications require a configured
-Grafana contact point. The provisioned dashboard and alert files are
-configuration-tested, but runtime UI verification still requires the local
-Compose stack to start successfully.
+minute, after the 500-request window fills. During a 500-request historical
+smoke replay, the worst-feature PSI reached 27.63 and the rule entered the
+firing state. This verifies rule evaluation against that shifted replay, not
+live production behavior or notification delivery. External notifications
+require a configured Grafana contact point. Tests check the dashboard and alert
+provisioning configuration.
 
 Sentry error monitoring is enabled when `SENTRY_DSN` is set; otherwise the SDK
 is disabled and the API remains usable offline. Set `SENTRY_ENVIRONMENT` to
@@ -137,8 +146,8 @@ to the API. The DSN is a secret—never commit it. FastAPI and Starlette
 integrations are initialized before the API app is constructed. A controlled
 FastAPI error has been sent through the running app and verified in Sentry.
 
-GitHub Actions runs the test suite and builds (but does not publish) the API
-image on pushes and pull requests. Since the real frozen model is generated
-locally and is not checked into Git, CI creates a disposable synthetic bundle
-only for the Docker build and health-check step. That placeholder is not used
-for project evaluation or deployment.
+The GitHub Actions workflow is configured to run the test suite and build (but
+not publish) the API image on pushes and pull requests. Since the real frozen
+model is generated locally and is not checked into Git, CI creates a disposable
+synthetic bundle only for the Docker build and health-check step. That
+placeholder is not used for project evaluation or deployment.

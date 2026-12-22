@@ -61,7 +61,7 @@ The XGBoost imbalance experiment compared no treatment, class weighting and SMOT
 
 The tuned model differs in hyperparameters from the first three, so it is not a pure treatment-only comparison. It was selected using validation average precision, not the later test leaderboard. The selected settings were `max_depth=8`, `learning_rate=0.05` and `best_iteration=155` (zero-based). The decision threshold 0.55 was selected on validation for F1. A higher threshold generally reduces flags and may trade recall for precision, but the exact trade-off depends on the data.
 
-The saved freeze bundle contains the reconstructed selected configuration, feature order and threshold; `scaler=None` is intentional for raw tree features. The originally evaluated fitted tree was not saved. The reconstructed model matches recorded validation summary checks, but those checks do **not** prove identical weights or predictions to the original Week 5 model. Therefore the Week 5 test numbers below describe the original evaluation, not an independently demonstrated exact score for the reconstructed deployment bundle.
+The saved API bundle contains the fitted estimator, feature order and threshold; `scaler=None` is intentional for raw tree features. The original Week 5 in-memory estimator was not archived, so identity with it cannot be established retrospectively. However, the persisted API bundle was evaluated once on all 16,670 labelled test rows and reproduced the recorded Week 5 metrics at the precision shown below. These reproduced scores are the reference for the deployed bundle. The Week 5 notebook now saves its fitted estimator before test evaluation, and notebook 12 loads that artifact instead of fitting a second model.
 
 ### 3.3 Evaluation measures
 
@@ -103,7 +103,7 @@ For the specific Week 4 setup, the additional aggregated features improved valid
 | MLP | 0.45 | 0.6010 | 0.4367 | 0.5059 | 0.5181 | 0.8822 |
 | GCN | 0.90 | 0.4249 | 0.2770 | 0.3354 | 0.3330 | 0.8479 |
 
-The test F1 for unweighted XGBoost is higher than the selected model's; this does not justify retrospectively calling it the validation-selected winner. The GCN was evaluated later with step-batched graph information; it also differs from the tree in architecture, preprocessing and imbalance handling. This comparison does not isolate why it performed worse.
+The test F1 for unweighted XGBoost is higher than the selected model's; this does not justify retrospectively calling it the validation-selected winner. The GCN validation and threshold were selected using separate snapshots through each validation step (32–34), and its test scores use equivalent per-step snapshots. Nodes within a step are still evaluated as a batch. The GCN also differs from the tree in architecture, preprocessing and imbalance handling, so this comparison does not isolate why it performed worse. The tree test results were known before GCN development; the comparison is not fully blind.
 
 For the selected Week 5 model, the test confusion matrix is:
 
@@ -153,7 +153,7 @@ Sentry was configured with FastAPI/Starlette integration and optional DSN; a del
 - **Label bias:** most nodes are unlabelled; known labels may not represent the wider population.
 - **Single dataset and time split:** results are not evidence of generalisation to current Bitcoin activity or other blockchains.
 - **Evaluation reuse:** the original tree test was inspected before later GCN comparison; future independent data is needed for a genuinely blind assessment.
-- **Model reconstruction:** the final bundle's validation summary matches are not identity proof for the original tested model.
+- **Model provenance:** the historical Week 5 in-memory estimator was not archived, so its identity with the current bundle cannot be proven. The current bundle's test metrics were directly reproduced once; future Week 5 fits are now saved before held-out evaluation.
 - **Graph assumptions:** graph evaluation uses within-step batch snapshots and cannot be claimed as transaction-level real-time inference.
 - **Explanation:** SHAP is model-specific, feature identifiers are anonymised, and correlations are not causal explanations.
 - **Deployment:** no live transaction source, compatible online feature engineering, ground-truth feedback service, production security or production deployment is implemented.
