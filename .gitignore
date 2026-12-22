@@ -43,7 +43,6 @@ figures/
 *.svg
 *.pdf
 /ml_project_checklist.md
-/explanation.md
 
 # ── IDE and editor folders ────────────────────────────────────────────────────
 .idea/
