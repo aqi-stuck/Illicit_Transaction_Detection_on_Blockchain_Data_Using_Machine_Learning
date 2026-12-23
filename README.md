@@ -1,5 +1,19 @@
-# Illicit_Transaction_Detection_on_Blockchain_Data_Using_Machine_Learning
-The dataset is not included because of its size. Download the Elliptic Data Set from Kaggle and place the CSV files in elliptic_bitcoin_dataset/.
+# Elliptic Illicit-Transaction Detection
+
+A research prototype comparing tabular and graph models on the historical
+Elliptic Bitcoin transaction dataset. It also serves predictions through
+FastAPI and demonstrates historical replay monitoring with Prometheus and
+Grafana. This is **not** a live Bitcoin feed or a production crime-detection
+system; a flagged transaction is a review priority, not proof of wrongdoing.
+
+The dataset is not included because of its size. Download the Elliptic Data Set
+from Kaggle and place its CSV files in `elliptic_bitcoin_dataset/`.
+
+Project documentation:
+
+- [Presentation guide and project Q&A](explanation.md)
+- [Final report](docs/final_report.md)
+- [Viva preparation](docs/viva_preparation.md)
 
 ## Recorded test results: GCN vs XGBoost
 
@@ -24,6 +38,12 @@ deployment and these reproduced results. The earlier Week 5 in-memory estimator
 was not archived, so its bit-for-bit identity cannot be established. The Week 5
 tuning notebook now saves the fitted estimator before test evaluation, and
 notebook 12 loads that bundle rather than fitting another model.
+
+Average precision on the validation period was the main model/configuration
+selection metric. The tuned XGBoost search was a custom six-fit grid (three
+depth values by two learning rates), not `GridSearchCV` or k-fold
+cross-validation; candidates used validation early stopping. The 0.55 decision
+threshold was selected separately by validation F1.
 
 The GCN was re-evaluated using separate graph snapshots capped at each
 validation and test time step. All nodes within a step are still evaluated as a
@@ -91,12 +111,24 @@ the labelled test transactions in chronological order:
 python scripts/replay.py
 ```
 
+The default command attempts all 16,670 labelled test rows. Start with a small
+smoke replay instead:
+
+```bash
+python scripts/replay.py --limit 5
+```
+
 The prediction request sends feature values only. After each response, the
 replay reports the delayed true outcome to the separate `POST /feedback`
 endpoint so the API can update its rolling precision and recall gauges. Results
 (including local true labels) are still saved to `outputs/replay_predictions.csv`.
-Use `--limit 5` for a small smoke test, `--delay-seconds 0.05` to slow the
-simulated stream, or `--no-feedback` to keep labels out of the API entirely.
+Use `--delay-seconds 0.05` to slow the simulated stream, or `--no-feedback` to
+keep labels out of the API entirely.
+
+The five-row replay and a separate 500-request monitoring smoke replay have
+been recorded. The complete 16,670-row **API replay has not been verified**;
+directly scoring the saved model is not the same as validating the full API and
+feedback path.
 
 The API also computes a Population Stability Index (PSI) drift score from the
 rolling window of recent requests and exposes the worst feature as the
@@ -144,10 +176,30 @@ default PII collection is disabled. For deployment, provide `SENTRY_DSN`,
 platform's environment or secret configuration; Compose passes these through
 to the API. The DSN is a secret—never commit it. FastAPI and Starlette
 integrations are initialized before the API app is constructed. A controlled
-FastAPI error has been sent through the running app and verified in Sentry.
+FastAPI test error was sent through the running app and verified in Sentry; it
+was not a production incident. The repository's Sentry tests check
+configuration offline and do not reproduce that live event.
 
 The GitHub Actions workflow is configured to run the test suite and build (but
 not publish) the API image on pushes and pull requests. Since the real frozen
 model is generated locally and is not checked into Git, CI creates a disposable
 synthetic bundle only for the Docker build and health-check step. That
 placeholder is not used for project evaluation or deployment.
+
+## Tests and remaining demo work
+
+Run the automated checks from the repository root with:
+
+```bash
+python -m pytest -q
+```
+
+The 25 test modules cover data splitting, model/evaluation logic, API behavior,
+replay, and monitoring. Most model-related tests use small synthetic examples;
+they do not retrain the full project model. `tests/test_load_data.py` is
+currently a TODO placeholder and does not provide data-loader test coverage.
+
+Still outstanding: verify and record the full API replay, rehearse the final
+presentation/demo, and verify Grafana notification delivery. The alert rule
+itself did enter its firing state during the 500-request historical smoke
+replay.
