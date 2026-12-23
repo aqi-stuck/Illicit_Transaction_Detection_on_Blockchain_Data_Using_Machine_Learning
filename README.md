@@ -126,9 +126,10 @@ Use `--delay-seconds 0.05` to slow the simulated stream, or `--no-feedback` to
 keep labels out of the API entirely.
 
 The five-row replay and a separate 500-request monitoring smoke replay have
-been recorded. The complete 16,670-row **API replay has not been verified**;
-directly scoring the saved model is not the same as validating the full API and
-feedback path.
+been recorded. The local project checklist also marks the full 16,670-row API
+replay and backup screen capture complete. Those full-run artifacts are not in
+this checkout, so they cannot be independently inspected here; direct model
+scoring alone is not evidence that the full API and feedback path succeeded.
 
 The API also computes a Population Stability Index (PSI) drift score from the
 rolling window of recent requests and exposes the worst feature as the
@@ -199,7 +200,6 @@ replay, and monitoring. Most model-related tests use small synthetic examples;
 they do not retrain the full project model. `tests/test_load_data.py` is
 currently a TODO placeholder and does not provide data-loader test coverage.
 
-Still outstanding: verify and record the full API replay, rehearse the final
-presentation/demo, and verify Grafana notification delivery. The alert rule
-itself did enter its firing state during the 500-request historical smoke
-replay.
+Still outstanding: rehearse the final presentation/demo and verify Grafana
+notification delivery. The alert rule itself did enter its firing state during
+the 500-request historical smoke replay.
