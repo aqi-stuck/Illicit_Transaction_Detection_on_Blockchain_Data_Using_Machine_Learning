@@ -19,6 +19,22 @@ The objectives were to:
 4. Compare graph and tabular methods and explain a selected tree model.
 5. Package the selected model in an API and demonstrate monitoring using historical replay.
 
+### Relationship to Weber et al. (2019) and project contribution
+
+This project builds on the Elliptic dataset and problem introduced by Weber et al.; it is not a reproduction of their paper. Both studies use time-ordered transaction data, compare tabular and graph approaches, and discuss the step-43 dark-market shutdown. The experimental protocols and system scope differ:
+
+| Aspect | Weber et al. (2019) | This project |
+|---|---|---|
+| Methods | Logistic Regression, Random Forest, MLP, GCN/Skip-GCN, EvolveGCN | Logistic Regression, Random Forest, XGBoost, LightGBM, MLP, GCN |
+| Split | 70:30 temporal: train steps 1-34; test 35-49 | Train 1-31; validation 32-34; test 35-49 |
+| Features/imbalance | Paper describes 166 features; GCN uses weighted cross-entropy | 165 predictor columns; compare no treatment, class weights, and training-only SMOTE |
+| Paper/project result | RF was strongest under the paper's protocol (illicit F1 0.788) | Validation-selected XGBoost + SMOTE: test precision 0.8517, recall 0.7211, F1 0.7810, AP 0.7999 at validation-selected threshold 0.55 |
+| Scope | Research experiments and Chronograph graph-visualization prototype | FastAPI inference/feedback, Prometheus/Grafana monitoring, PSI drift signal, SHAP, controlled Sentry test, and historical replay |
+
+The paper explicitly identifies a sudden dark-market shutdown at step 43 and reports poor performance after it. This project does **not** claim the event as a new discovery. Its additional finding is model-specific and quantitative: at the frozen threshold, the selected model catches 0 of 24 labelled illicit rows at step 43 and has recall 0.0178 over steps 43-49, compared with 0.8512 in steps 35-42. This demonstrates how the project's respectable aggregate recall of 0.7211 masks a severe late-window failure. The associated FastAPI and monitoring prototype makes that failure inspectable through replay and metrics; PSI is a drift warning, not an accuracy measure.
+
+These scores are not directly comparable: model sets, feature inputs, splits, and selection procedures differ. The paper's event attribution is external context; this project measures the aligned model failure but does not have independent event metadata to establish the shutdown mechanism. Later GCN analysis also reused the project's test period and is not fully blind. Source: Weber et al., *Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics* (2019), https://arxiv.org/abs/1908.02591.
+
 ## 2. Data and exploration
 
 The Elliptic dataset contains 203,769 transaction nodes, 234,355 directed edges and 49 discrete time steps. Each node has 165 anonymised features: 94 local features and 71 aggregated neighbourhood features. The graph experiment stores each raw edge in both directions, resulting in 468,710 graph edges. An edge represents a transaction flow; a node is a transaction, not a person.
@@ -142,7 +158,7 @@ At the fixed 0.55 threshold, pooled counts show:
 | Steps 35–42 | 778 | 61 | 136 | 0.9273 | 0.8512 | 0.8876 |
 | Steps 43–49 | 3 | 75 | 166 | 0.0385 | 0.0178 | 0.0243 |
 
-At step 43 the model caught 0 of 24 labelled illicit transactions. At step 48 no transactions were flagged, so precision is undefined rather than zero. These figures describe an observed change; they do not by themselves establish its cause. Low per-step illicit support makes some individual estimates unstable. Window scores pool counts rather than average step metrics.
+At step 43 the model caught 0 of 24 labelled illicit transactions. At step 48 no transactions were flagged, so precision is undefined rather than zero. Weber et al. (2019, Section 4 and Figure 2) identify a sudden dark-market shutdown at step 43 and report that methods perform poorly afterward. Our model-specific collapse aligns with that reported event; the project measures the failure but has no independent event annotation to establish the mechanism itself. Low per-step illicit support makes some individual estimates unstable. Window scores pool counts rather than average step metrics.
 
 ![Per-step precision, recall and F1 with illicit support](../figures/week6/tree_per_step_performance.png)
 
@@ -178,7 +194,7 @@ Future work should first validate on independent later data, investigate the pos
 
 ## 7. Conclusion
 
-The project demonstrates a reproducible temporal modelling and inference workflow, not a production AML system. The validation-selected XGBoost + SMOTE model outperformed the tested GCN on the recorded test comparison, but its overall recall conceals a severe later-period failure. The most important conclusion is therefore not merely that a model can obtain a high aggregate score, but that temporal evaluation and monitoring reveal where it may cease to be reliable.
+The project demonstrates a temporal modelling and monitored-inference workflow, not a production AML system or a reproduction of Weber et al. The paper already identifies the step-43 dark-market shutdown; this project adds a separate three-way evaluation, comparison of boosted trees and imbalance treatments, a quantified failure for its selected model (recall 0.8512 to 0.0178 across the event boundary), and a FastAPI/Prometheus/Grafana replay prototype. Its most important project-specific lesson is that aggregate test recall can conceal a near-total later-window failure. Results are not directly comparable with the paper because protocols differ.
 
 ## 8. Figures, evidence and sources
 
@@ -190,6 +206,7 @@ Existing local figures (the `figures/` and `outputs/` directories are Git-ignore
 4. Test performance by time step: `figures/week6/tree_per_step_performance.png`.
 5. Monitoring screenshots: `outputs/Sentry_error.png`, `outputs/Grafana_dashboard.png`, and `outputs/Grafana_drift_quality.png`.
 6. Model evidence screenshots: `outputs/Model_test_confusion_matrix.png`, `outputs/Model_precision_recall_curve.png`, `outputs/Model_temporal_performance.png`, `outputs/Model_initial_SMOTE_threshold_sweep.png`, `outputs/Model_gcn_training_curve.png`, and `outputs/Model_shap_feature_importance.png`. These are local copies of the plots in `figures/`.
+7. Source-paper cover page rendered from Weber et al. (2019) PDF: `submission_package/Evidence/Weber_2019_first_page.png`.
 
 Source artifacts include the executed Week 3–6 notebooks, `figures/week5/test_metrics.csv`, `figures/week6/gcn_tree_test_comparison.csv`, `figures/week6/tree_temporal_window_summary.csv`, `figures/week6/shap_validation_importance.csv`, and Week 8 monitoring notebooks. Some analysis notebooks and source files are currently untracked; keep them with the project to reproduce these results.
 

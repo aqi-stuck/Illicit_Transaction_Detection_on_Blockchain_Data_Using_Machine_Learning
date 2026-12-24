@@ -55,6 +55,10 @@ tree test results were known before GCN development, so this comparison was
 See [`09_gcn_tree_comparison.ipynb`](notebooks/week6_gcn_explainability/09_gcn_tree_comparison.ipynb)
 for the executed comparison and further limitations.
 
+## Relationship to the source paper and project contribution
+
+This is a follow-on engineering project built on the Elliptic dataset and problem introduced by Weber et al. (2019), not a reproduction. The paper already reports the step-43 dark-market shutdown and a post-event decline across methods. Our selected XGBoost + SMOTE model independently shows a severe, model-specific drop: recall goes from 0.8512 in steps 35-42 to 0.0178 in steps 43-49, catching 0 of 24 labelled illicit rows at step 43. Our additional work includes a three-way temporal protocol, explicit comparison of boosted trees and imbalance treatments, and a FastAPI + Prometheus/Grafana historical-replay monitoring prototype. Paper and project scores are not directly comparable because features, splits and selection procedures differ. See [the presentation guide](explanation.md) and [final report](docs/final_report.md); source paper: [Weber et al. (2019)](https://arxiv.org/abs/1908.02591).
+
 ## Test performance over time
 
 At its fixed validation-selected threshold of 0.55, the XGBoost + SMOTE model
@@ -67,7 +71,7 @@ showed a sharp performance drop in the later test steps:
 
 At step 43, the model caught 0 of 24 labelled illicit transactions. Window
 scores pool transaction counts rather than averaging individual step scores.
-The plot shows a performance change but does not establish its cause.
+The source paper identifies a sudden dark-market shutdown at step 43 and links it to poorer post-event results. Our model-specific collapse aligns with that account; the project measures the failure but has no independent event annotation to verify the mechanism.
 
 See [`11_temporal_performance.ipynb`](notebooks/week6_gcn_explainability/11_temporal_performance.ipynb)
 for the plot and details.
@@ -130,6 +134,71 @@ been recorded. The local project checklist also marks the full 16,670-row API
 replay and backup screen capture complete. Those full-run artifacts are not in
 this checkout, so they cannot be independently inspected here; direct model
 scoring alone is not evidence that the full API and feedback path succeeded.
+
+### WSL host with two Docker daemons
+
+On the demo machine, Snap Docker and system Docker run concurrently; the Docker
+CLI currently points to Snap while the running API and Prometheus belong to
+system Docker. The daemons can overwrite each other's bridge forwarding rules,
+so a healthy API may still be unreachable from Prometheus. Do not start a
+second Compose stack on the same ports or restart either daemon during a demo.
+
+`scripts/ensure_demo_network.sh` and `configs/systemd/elliptic-demo-network.*`
+provide a host-specific persistent reconciliation timer. Every 30 seconds it
+detects the running demo API and Prometheus, clears stale entries from its own
+`ELLIPTIC_DEMO` chain, and allows only their bridge traffic to API port 8000.
+It fails closed if it cannot identify one of each process or their shared
+bridge. This does not resolve the competing Docker socket or migrate workloads.
+The service requires systemd, root privileges, Linux iptables, and the
+project's current container process commands. Review the files before
+installation; first change to the repository root in WSL:
+
+```bash
+set -e
+cd "/mnt/d/manjaro_files/projects(progress)/ilicit transaction bitcoin ml/Illicit_Transaction_Detection_on_Blockchain_Data_Using_Machine_Learning"
+test -f configs/systemd/elliptic-demo-network.timer
+sudo install -o root -g root -m 0755 scripts/ensure_demo_network.sh /usr/local/sbin/elliptic-demo-network
+sudo install -o root -g root -m 0644 configs/systemd/elliptic-demo-network.service /etc/systemd/system/elliptic-demo-network.service
+sudo install -o root -g root -m 0644 configs/systemd/elliptic-demo-network.timer /etc/systemd/system/elliptic-demo-network.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now elliptic-demo-network.timer
+sudo systemctl start elliptic-demo-network.service
+systemctl status elliptic-demo-network.timer --no-pager
+sudo iptables -S ELLIPTIC_DEMO
+curl -fsS http://127.0.0.1:9090/api/v1/targets
+```
+
+Wait for a Prometheus scrape and verify the `illicit-tx-api` target is `up`.
+The timer only repairs forwarding for already-running services; it does not
+start the API or Prometheus. Installing again overwrites those three installed
+files, so inspect any existing files first.
+
+The troubleshooting session added two one-off rules directly to
+`DOCKER-USER` for API `172.22.0.2` and Prometheus `172.22.0.3`. After confirming
+the timer's `ELLIPTIC_DEMO` chain is active and the target is `up`, remove only
+those old rules:
+
+```bash
+if sudo iptables -C DOCKER-USER -i br-f8526d48bfdf -o br-f8526d48bfdf -s 172.22.0.3 -d 172.22.0.2 -p tcp --dport 8000 -j ACCEPT 2>/dev/null; then
+  sudo iptables -D DOCKER-USER -i br-f8526d48bfdf -o br-f8526d48bfdf -s 172.22.0.3 -d 172.22.0.2 -p tcp --dport 8000 -j ACCEPT
+fi
+if sudo iptables -C DOCKER-USER -i br-f8526d48bfdf -o br-f8526d48bfdf -s 172.22.0.2 -d 172.22.0.3 -p tcp --sport 8000 -m conntrack --ctstate ESTABLISHED -j ACCEPT 2>/dev/null; then
+  sudo iptables -D DOCKER-USER -i br-f8526d48bfdf -o br-f8526d48bfdf -s 172.22.0.2 -d 172.22.0.3 -p tcp --sport 8000 -m conntrack --ctstate ESTABLISHED -j ACCEPT
+fi
+```
+
+To uninstall this timer later, run:
+
+```bash
+sudo systemctl disable --now elliptic-demo-network.timer
+sudo iptables -D DOCKER-USER -j ELLIPTIC_DEMO
+sudo iptables -F ELLIPTIC_DEMO
+sudo iptables -X ELLIPTIC_DEMO
+sudo rm /etc/systemd/system/elliptic-demo-network.service /etc/systemd/system/elliptic-demo-network.timer /usr/local/sbin/elliptic-demo-network
+sudo systemctl daemon-reload
+```
+
+Do not flush `DOCKER-USER` or Docker-managed chains.
 
 The API also computes a Population Stability Index (PSI) drift score from the
 rolling window of recent requests and exposes the worst feature as the
