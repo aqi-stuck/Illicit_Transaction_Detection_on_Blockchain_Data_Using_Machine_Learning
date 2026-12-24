@@ -41,6 +41,7 @@ figures/
 *.pdf
 /ml_project_checklist.md
 /explanation.md
+/docs/viva_preparation.md
 .idea/
 .vscode/
 *.iml
