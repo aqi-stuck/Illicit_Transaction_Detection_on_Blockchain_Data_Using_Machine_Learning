@@ -33,7 +33,7 @@ This project builds on the Elliptic dataset and problem introduced by Weber et a
 
 The paper explicitly identifies a sudden dark-market shutdown at step 43 and reports poor performance after it. This project does **not** claim the event as a new discovery. Its additional finding is model-specific and quantitative: at the frozen threshold, the selected model catches 0 of 24 labelled illicit rows at step 43 and has recall 0.0178 over steps 43-49, compared with 0.8512 in steps 35-42. This demonstrates how the project's respectable aggregate recall of 0.7211 masks a severe late-window failure. The associated FastAPI and monitoring prototype makes that failure inspectable through replay and metrics; PSI is a drift warning, not an accuracy measure.
 
-These scores are not directly comparable: model sets, feature inputs, splits, and selection procedures differ. The paper's event attribution is external context; this project measures the aligned model failure but does not have independent event metadata to establish the shutdown mechanism. Later GCN analysis also reused the project's test period and is not fully blind. Source: Weber et al., *Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics* (2019), https://arxiv.org/abs/1908.02591.
+One project comparison row does have a numerically higher test F1: unweighted XGBoost scored 0.8066 versus the paper's reported Random Forest F1 of 0.788. However, this was not our validation-selected model; selected XGBoost + SMOTE scored F1 0.781. This is not a head-to-head comparison: model sets, feature inputs, splits, and selection procedures differ. The paper's event attribution is external context; this project measures the aligned model failure but does not have independent event metadata to establish the shutdown mechanism. Later GCN analysis also reused the project's test period and is not fully blind. Source: Weber et al., *Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics* (2019), https://arxiv.org/abs/1908.02591.
 
 ## 2. Data and exploration
 
@@ -145,9 +145,9 @@ For the selected Week 5 model, the test confusion matrix is:
 
 Thus 302 of 1,083 labelled illicit transactions were missed, and 136 licit transactions were flagged. This is a substantial operational limitation.
 
-![Recorded test confusion matrix](../figures/week5/test_confusion_primary.png)
+![Recorded test confusion matrix](images/test_confusion_primary.png)
 
-![Recorded test precision–recall curve](../figures/week5/test_precision_recall_primary.png)
+![Recorded test precision–recall curve](images/test_precision_recall_primary.png)
 
 ### 4.3 Change over test time
 
@@ -160,13 +160,13 @@ At the fixed 0.55 threshold, pooled counts show:
 
 At step 43 the model caught 0 of 24 labelled illicit transactions. At step 48 no transactions were flagged, so precision is undefined rather than zero. Weber et al. (2019, Section 4 and Figure 2) identify a sudden dark-market shutdown at step 43 and report that methods perform poorly afterward. Our model-specific collapse aligns with that reported event; the project measures the failure but has no independent event annotation to establish the mechanism itself. Low per-step illicit support makes some individual estimates unstable. Window scores pool counts rather than average step metrics.
 
-![Per-step precision, recall and F1 with illicit support](../figures/week6/tree_per_step_performance.png)
+![Per-step precision, recall and F1 with illicit support](images/tree_per_step_performance.png)
 
 ### 4.4 Explainability
 
 Tree SHAP was applied to 256 validation rows using the reconstructed tree and a tree path-dependent baseline. On that sample, the leading mean absolute contributions were `feat_53` (1.0508), `feat_5` (0.6152), `feat_46` (0.3533), `feat_16` (0.3527) and `feat_55` (0.2957). Contributions are on the model's margin/log-odds scale: positive values raise the model output relative to its baseline and negative values lower it. The feature names are anonymised, correlated features can share attribution, and these scores do not show causation or apply automatically to all future data.
 
-![Mean absolute SHAP contributions on the validation sample](../figures/week6/shap_feature_importance.png)
+![Mean absolute SHAP contributions on the validation sample](images/shap_feature_importance.png)
 
 ## 5. Prototype and monitoring
 
@@ -176,7 +176,13 @@ Prometheus metrics include prediction counts, latency, risk-score distribution, 
 
 The replay sends labelled historical test rows to the API in chronological order, with features only in prediction requests and labels sent afterwards as simulated feedback. Two five-transaction WSL smoke runs and a 500-transaction monitoring smoke replay succeeded. The latter populated prediction, drift and delayed-feedback metrics. This is **simulated historical streaming**, not live blockchain ingestion. The local project checklist marks the full replay and backup recording complete, although those artifacts are not present in this checkout. In-process notebooks also verified metrics and feedback calculations.
 
-Sentry was configured with FastAPI/Starlette integration and optional DSN; a deliberate temporary API error reached Sentry and was resolved. `outputs/Sentry_error.png` is a local screenshot of that controlled event. It was a test, not a discovered production bug. Ordinary validation errors and exceptions caught and converted into HTTP responses are not automatically guaranteed to appear as Sentry issues. In addition to confirming the project's provisioned dashboard and Prometheus datasource through Grafana's API, the user's Windows Grafana dashboard was aligned with the project's `illicit_*` metrics and its existing Prometheus source at `localhost:9090`. Local screenshots show 506 historical replay predictions, a 3.75% model-flagged share, PSI 27.6, and rolling recall 94.1%: `outputs/Grafana_dashboard.png` and `outputs/Grafana_drift_quality.png`. These are snapshots of historical replay monitoring, not a live blockchain feed. All three screenshots are local, Git-ignored evidence.
+Sentry was configured with FastAPI/Starlette integration and optional DSN; a deliberate temporary API error reached Sentry and was resolved. The screenshot below is that controlled event, not a discovered production bug. Ordinary validation errors and exceptions caught and converted into HTTP responses are not automatically guaranteed to appear as Sentry issues. In addition to confirming the project's provisioned dashboard and Prometheus datasource through Grafana's API, the user's Windows Grafana dashboard was aligned with the project's `illicit_*` metrics and its existing Prometheus source at `localhost:9090`. The screenshots show 506 historical replay predictions, a 3.75% model-flagged share, PSI 27.6, and rolling recall 94.1%. These are snapshots of historical replay monitoring, not a live blockchain feed. Curated copies are included under `docs/images/`; generated originals remain in the locally ignored `outputs/` directory.
+
+![Grafana dashboard overview during historical replay](images/Grafana_dashboard.png)
+
+![Grafana drift and delayed-label quality panels during replay](images/Grafana_drift_quality.png)
+
+![Resolved Sentry issue from a controlled test error](images/Sentry_error.png)
 
 ## 6. Limitations and future work
 
@@ -198,7 +204,7 @@ The project demonstrates a temporal modelling and monitored-inference workflow, 
 
 ## 8. Figures, evidence and sources
 
-Existing local figures (the `figures/` and `outputs/` directories are Git-ignored and must be retained or regenerated locally):
+Curated figures used by this report are committed under `docs/images/`. Other generated figures in `figures/` and `outputs/` remain Git-ignored and must be retained or regenerated locally:
 
 1. Class balance and temporal illicit rate: `figures/week2/01_overall_class_balance.png`, `figures/week2/03_illicit_rate_over_time.png`.
 2. Test confusion matrix and PR curve: `figures/week5/test_confusion_primary.png`, `figures/week5/test_precision_recall_primary.png`.
@@ -206,7 +212,6 @@ Existing local figures (the `figures/` and `outputs/` directories are Git-ignore
 4. Test performance by time step: `figures/week6/tree_per_step_performance.png`.
 5. Monitoring screenshots: `outputs/Sentry_error.png`, `outputs/Grafana_dashboard.png`, and `outputs/Grafana_drift_quality.png`.
 6. Model evidence screenshots: `outputs/Model_test_confusion_matrix.png`, `outputs/Model_precision_recall_curve.png`, `outputs/Model_temporal_performance.png`, `outputs/Model_initial_SMOTE_threshold_sweep.png`, `outputs/Model_gcn_training_curve.png`, and `outputs/Model_shap_feature_importance.png`. These are local copies of the plots in `figures/`.
-7. Source-paper cover page rendered from Weber et al. (2019) PDF: `submission_package/Evidence/Weber_2019_first_page.png`.
 
 Source artifacts include the executed Week 3–6 notebooks, `figures/week5/test_metrics.csv`, `figures/week6/gcn_tree_test_comparison.csv`, `figures/week6/tree_temporal_window_summary.csv`, `figures/week6/shap_validation_importance.csv`, and Week 8 monitoring notebooks. Some analysis notebooks and source files are currently untracked; keep them with the project to reproduce these results.
 

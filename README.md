@@ -11,9 +11,11 @@ from Kaggle and place its CSV files in `elliptic_bitcoin_dataset/`.
 
 Project documentation:
 
-- [Presentation guide and project Q&A](explanation.md)
 - [Final report](docs/final_report.md)
-- [Viva preparation](docs/viva_preparation.md)
+
+For more information, see the
+[project repository on GitHub](https://github.com/aqi-stuck/Illicit_Transaction_Detection_on_Blockchain_Data_Using_Machine_Learning).
+The presentation recording will be added later.
 
 ## Recorded test results: GCN vs XGBoost
 
@@ -57,7 +59,7 @@ for the executed comparison and further limitations.
 
 ## Relationship to the source paper and project contribution
 
-This is a follow-on engineering project built on the Elliptic dataset and problem introduced by Weber et al. (2019), not a reproduction. The paper already reports the step-43 dark-market shutdown and a post-event decline across methods. Our selected XGBoost + SMOTE model independently shows a severe, model-specific drop: recall goes from 0.8512 in steps 35-42 to 0.0178 in steps 43-49, catching 0 of 24 labelled illicit rows at step 43. Our additional work includes a three-way temporal protocol, explicit comparison of boosted trees and imbalance treatments, and a FastAPI + Prometheus/Grafana historical-replay monitoring prototype. Paper and project scores are not directly comparable because features, splits and selection procedures differ. See [the presentation guide](explanation.md) and [final report](docs/final_report.md); source paper: [Weber et al. (2019)](https://arxiv.org/abs/1908.02591).
+This is a follow-on engineering project built on the Elliptic dataset and problem introduced by Weber et al. (2019), not a reproduction. The paper already reports the step-43 dark-market shutdown and a post-event decline across methods. Our selected XGBoost + SMOTE model independently shows a severe, model-specific drop: recall goes from 0.8512 in steps 35-42 to 0.0178 in steps 43-49, catching 0 of 24 labelled illicit rows at step 43. Our additional work includes a three-way temporal protocol, explicit comparison of boosted trees and imbalance treatments, and a FastAPI + Prometheus/Grafana historical-replay monitoring prototype. Numerically, unweighted XGBoost test F1 was 0.8066 versus the paper RF F1 0.788, but our validation-selected XGBoost + SMOTE scored 0.781; do not describe the selected model as beating the paper. These are not head-to-head scores because features, splits and selection differ. See the [final report](docs/final_report.md); source paper: [Weber et al. (2019)](https://arxiv.org/abs/1908.02591).
 
 ## Test performance over time
 
