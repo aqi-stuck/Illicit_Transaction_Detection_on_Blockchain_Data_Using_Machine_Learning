@@ -62,6 +62,7 @@ def test_high_drift_alert_uses_the_provisioned_prometheus_datasource():
 def test_prometheus_scrapes_the_api_that_publishes_the_gauges():
     prometheus = load_yaml("configs/prometheus.yml")
     scrape = prometheus["scrape_configs"][0]
+    assert prometheus["global"]["scrape_interval"] == "5s"
     assert scrape["metrics_path"] == "/metrics"
     assert "api:8000" in scrape["static_configs"][0]["targets"]
 
@@ -84,6 +85,8 @@ def test_dashboard_covers_traffic_latency_drift_and_delayed_performance():
 
     assert dashboard["uid"] == "elliptic-monitoring"
     assert dashboard["title"] == "Elliptic transaction monitoring"
+    assert dashboard["refresh"] == "5s"
+    assert dashboard["time"]["from"] == "now-15m"
     assert {
         "Prediction traffic by decision",
         "Flagged-illicit share",
@@ -117,4 +120,9 @@ def test_dashboard_covers_traffic_latency_drift_and_delayed_performance():
         assert metric in query_text
     assert "predicted_label" in panels["Flagged-illicit share"]["targets"][0]["expr"]
     assert "histogram_quantile" in panels["Prediction latency"]["targets"][0]["expr"]
+    assert all(
+        "[30s]" in expression
+        for expression in query_text.splitlines()
+        if "rate(" in expression
+    )
     assert "not a live blockchain feed" in panels["Interpreting this demo"]["options"]["content"]

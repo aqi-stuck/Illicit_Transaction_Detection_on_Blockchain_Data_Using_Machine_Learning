@@ -95,11 +95,26 @@ saved by notebook 07 when the validation-selected estimator is fitted; notebook
 historical API replays; this verifies the local demo setup, not a production
 deployment.
 
-To start the local API, Prometheus, and Grafana together:
+To start the complete local Compose stack, including its own Ubuntu Grafana:
 
 ```bash
 docker compose -f app/docker-compose.yml up --build
 ```
+
+On the WSL demo machine described below, use the Windows Grafana instance
+instead and do not start a second Grafana. After confirming the system Docker
+daemon owns `/run/docker.sock`, start only the API and Prometheus:
+
+```bash
+/usr/bin/docker -H unix:///run/docker.sock compose -f app/docker-compose.yml up -d --no-build api prometheus
+/usr/bin/docker -H unix:///run/docker.sock compose -f app/docker-compose.yml restart prometheus
+```
+
+The Prometheus scrape interval is 5 seconds. The provisioned dashboard refreshes
+every 5 seconds and uses 30-second traffic/latency rate windows. If using the
+separate Windows Grafana dashboard, set those same refresh and query-window
+values there; the repository dashboard configuration does not automatically
+change dashboards stored in the Windows Grafana instance.
 
 The services are bound to localhost: API `http://localhost:8000`, Prometheus
 `http://localhost:9090`, Grafana `http://localhost:3000` (local demo login:
@@ -123,6 +138,23 @@ smoke replay instead:
 ```bash
 python scripts/replay.py --limit 5
 ```
+
+For the Grafana smoke demo, first confirm Prometheus has scraped the API
+successfully; this provides the baseline counter sample:
+
+```bash
+curl -fsS http://127.0.0.1:9090/api/v1/targets
+```
+
+Then replay 500 rows with only light pacing:
+
+```bash
+python scripts/replay.py --limit 500 --delay-seconds 0.01
+```
+
+The explicit delay adds only about five seconds across those 500 rows. The
+replay prints progress every 100 rows; Grafana updates after Prometheus scrapes
+the API.
 
 The prediction request sends feature values only. After each response, the
 replay reports the delayed true outcome to the separate `POST /feedback`

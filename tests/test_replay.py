@@ -132,6 +132,20 @@ def test_replay_rejects_empty_data():
         replay.replay_rows(pd.DataFrame(columns=["time_step"]))
 
 
+def test_progress_reports_first_hundredth_and_final_rows(capsys):
+    replay._progress(1, 250, 35)
+    replay._progress(100, 250, 36)
+    replay._progress(200, 250, 39)
+    replay._progress(250, 250, 42)
+
+    assert capsys.readouterr().out.splitlines() == [
+        "Replayed 1/250 transactions (step 35)",
+        "Replayed 100/250 transactions (step 36)",
+        "Replayed 200/250 transactions (step 39)",
+        "Replayed 250/250 transactions (step 42)",
+    ]
+
+
 def test_send_prediction_posts_feature_map_and_parses_response(monkeypatch):
     captured = {}
 

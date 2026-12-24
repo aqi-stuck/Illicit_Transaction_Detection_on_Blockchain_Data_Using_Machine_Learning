@@ -197,8 +197,8 @@ def replay_rows(
 
 
 def _progress(position: int, total: int, time_step: int) -> None:
-    """Print a compact progress line on time-step changes and at completion."""
-    if position == 1 or position == total:
+    """Print progress periodically so long replays do not appear stuck."""
+    if position == 1 or position == total or position % 100 == 0:
         print(f"Replayed {position:,}/{total:,} transactions (step {time_step})")
 
 
