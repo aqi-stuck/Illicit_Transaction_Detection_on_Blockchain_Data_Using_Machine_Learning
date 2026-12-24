@@ -36,9 +36,8 @@ figures/
 *.jpeg
 *.svg
 *.pdf
-# Personal presentation/oral-exam preparation files stay local.
+# Personal checklists and viva-preparation notes stay local.
 /ml_project_checklist.md
-/explanation.md
 /viva_preparation.md
 /docs/viva_preparation.md
 # Curated copies used by public Markdown documentation are publishable.
