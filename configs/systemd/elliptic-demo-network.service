@@ -1,0 +1,6 @@
+[Unit]
+Description=Reconcile narrowly scoped Elliptic demo networking
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/elliptic-demo-network

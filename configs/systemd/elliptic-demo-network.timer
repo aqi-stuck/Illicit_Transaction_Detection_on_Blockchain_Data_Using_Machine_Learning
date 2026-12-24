@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically reconcile Elliptic demo networking
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+AccuracySec=1s
+Unit=elliptic-demo-network.service
+
+[Install]
+WantedBy=timers.target
